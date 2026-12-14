@@ -228,8 +228,55 @@ body.on-login .brand h1{color:#fff}body.on-login .brand p{color:#BFE9E4}
 .login h2{font-size:30px}
 .linkbtn{color:var(--brand)}
 
+
+/* Professional pass */
+.ic{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.chev{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.6}
+.logo{display:grid;place-items:center}
+.navbtn{display:flex;align-items:center;gap:12px;padding:10px 12px;font-size:14.5px;margin:1px 0}
+.navbtn .ic{opacity:.85}
+.navgroup{font-size:12px;color:var(--muted);padding:14px 12px 4px;font-weight:700}
+.mobile-nav button{display:flex;flex-direction:column;align-items:center;gap:3px;font-weight:700;color:var(--muted);border-radius:12px;min-width:56px}
+.mobile-nav .ic{width:22px;height:22px}
+.bigbtn{display:inline-flex;align-items:center;gap:10px}
+.seg button b{display:flex;align-items:center;gap:8px}.seg .ic{width:18px;height:18px;color:var(--brand)}
+.check-item{display:flex;gap:10px;align-items:flex-start}.check-item .ic{color:var(--ok);margin-top:1px}
+.card>h2,.item-head h2{font-size:22px}
+.card h3{font-size:17px}
+.kpi::after{display:none}
+.kpi-link{appearance:none;-webkit-appearance:none;font:inherit;color:inherit;text-align:left;cursor:pointer;width:100%;display:block;padding:20px;transition:transform .2s var(--ease),box-shadow .2s,border-color .2s}
+.kpi-link:hover{transform:translateY(-2px);border-color:#A9D6D2;box-shadow:0 14px 30px rgba(10,61,74,.12)}
+.kpi-link:focus-visible,.stat-row:focus-visible,.barlink:focus-visible,.evlink:focus-visible{outline:3px solid var(--brand2);outline-offset:2px}
+.kpi-ic{position:absolute;right:16px;top:16px;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--k);color:var(--deep)}
+.kpi-go{display:inline-flex;align-items:center;gap:2px;margin-top:12px;font-size:13px;font-weight:700;color:var(--brand);opacity:0;transform:translateX(-4px);transition:opacity .2s,transform .2s var(--ease)}
+.kpi-go .chev{opacity:1}
+.kpi-link:hover .kpi-go,.kpi-link:focus-visible .kpi-go{opacity:1;transform:none}
+@media (hover:none){.kpi-go{opacity:1;transform:none}}
+.stat-row{appearance:none;-webkit-appearance:none;font:inherit;background:transparent;border:0;border-bottom:1px solid rgba(255,255,255,.12);width:calc(100% + 16px);margin:0 -8px;padding:9px 8px;border-radius:10px;text-align:left;cursor:pointer;transition:background .2s}
+.stat-row:hover{background:rgba(255,255,255,.09)}
+.stat-val{display:inline-flex;align-items:center;gap:6px}.stat-row .chev{color:#BFE9E4}
+.barlink{appearance:none;-webkit-appearance:none;font:inherit;color:inherit;background:none;border:0;text-align:left;cursor:pointer;border-radius:10px;padding:6px 8px;margin:2px -8px;width:calc(100% + 16px);transition:background .2s}
+.barlink:hover{background:#F0F7F6}
+.bar{display:block}
+.timeline{padding-left:14px}
+.evlink{appearance:none;-webkit-appearance:none;font:inherit;color:inherit;background:none;border:0;text-align:left;width:100%;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 10px;border-radius:12px;margin:0 0 4px;transition:background .2s}
+.evlink:hover{background:#F0F7F6}
+.ev-main{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ev-side{display:inline-flex;align-items:center;gap:8px;flex:none}
+.event:before{left:-20px;top:16px}
+.empty{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border:1px dashed #BFDCD9;border-radius:14px;color:var(--muted);font-size:14px;background:#FAFDFD}
+.filter-note{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 14px;border-radius:12px;background:#EAF6F5;color:var(--deep);font-size:14px;margin-bottom:12px}
+.flash{animation:flash 2.4s var(--ease)}
+@keyframes flash{0%,45%{box-shadow:0 0 0 3px var(--coral);background:#FFF5F3}100%{box-shadow:none;background:#fff}}
+table{border-collapse:separate;border-spacing:0;font-size:13px}
+th{background:#F4FAF9;color:var(--muted);font-weight:700;border-bottom:1px solid var(--border)}
+th:first-child{border-top-left-radius:10px}th:last-child{border-top-right-radius:10px}
+tr:hover td{background:#FAFDFD}
+.b-pending{background:#EEF3F5;color:#4A5D63}.b-review{background:#FFF2CF;color:#7A5B00}.b-valid{background:#DDF3E8;color:#23704F}.b-reject{background:#FDE4E1;color:#A3352C}
+.b-low{background:#DDF3E8;color:#23704F}.b-mod{background:#FFF2CF;color:#7A5B00}.b-high{background:#FDE4E1;color:#A3352C}
+.notice{border-radius:12px}
 @media(max-width:900px){.hero{grid-template-columns:1fr;padding:28px;min-height:auto}.hero::before{background:linear-gradient(180deg,rgba(8,46,56,.85),rgba(8,46,56,.55))}.mobile-nav{background:rgba(255,255,255,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:18px}}
-@media(max-width:560px){.hero{padding:22px}.kpi .n{font-size:34px}.brand p{display:none}.brand h1{font-size:18px}.userchip{padding:4px;gap:4px}.userchip .btn{padding:6px 9px!important;font-size:12px;white-space:nowrap}}
+@media(max-width:560px){.grid.four.kpis{grid-template-columns:1fr 1fr!important;gap:10px}.kpi-link{padding:14px}.kpi-ic{width:32px;height:32px;right:10px;top:10px;border-radius:10px}.kpi-ic .ic{width:17px;height:17px}.kpi-go{font-size:12px}.kpi .label{font-size:12px;padding-right:6px}.hero{padding:22px}.kpi .n{font-size:34px}.brand p{display:none}.brand h1{font-size:18px}.userchip{padding:4px;gap:4px}.userchip .btn{padding:6px 9px!important;font-size:12px;white-space:nowrap}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -237,7 +284,7 @@ body.on-login .brand h1{color:#fff}body.on-login .brand p{color:#BFE9E4}
 <div id="topLoader" aria-hidden="true"></div>
 <header>
  <div class="topbar">
-   <div class="logo" aria-hidden="true">🐠</div>
+   <div class="logo" aria-hidden="true"><svg viewBox="0 0 48 32" width="30" height="20"><path d="M8 16 q16 -14 32 0 q-16 14 -32 0z" fill="#F4C95D"/><path d="M8 16 l-7 -7 v14z" fill="#F4C95D"/><circle cx="33" cy="14" r="2.2" fill="#0A3D4A"/><path d="M20 7 q-2 9 0 18" stroke="#0A3D4A" stroke-width="2.2" fill="none" opacity=".55"/></svg></div>
    <div class="brand"><h1 id="brandName">Bantay Bahura</h1><p>Citizen Science Reef Observation System</p></div>
    <div class="userchip" id="userChip" hidden><span id="userRoleText">Guest</span><button class="btn secondary" style="padding:6px 9px" onclick="showPasswordReset()">Password</button><button class="btn secondary" style="padding:6px 9px" onclick="logout()">Sign out</button></div>
  </div>
@@ -271,16 +318,20 @@ body.on-login .brand h1{color:#fff}body.on-login .brand p{color:#BFE9E4}
 <div id="appView" hidden>
 <div class="layout">
  <aside class="sidebar" id="sidebar" aria-label="Main navigation">
-   <button class="navbtn active" data-view="home" onclick="go('home')">🏠 Dashboard</button>
-   <button class="navbtn" data-view="coral" onclick="go('coral')">🪸 Coral Photo Map</button>
-   <button class="navbtn" data-perm="report" data-view="report" onclick="go('report')">➕ New Observation</button>
-   <button class="navbtn" data-view="observations" onclick="go('observations')">📋 Observation Log</button>
-   <button class="navbtn" data-view="sites" onclick="go('sites')">📍 Site Registry</button>
-   <button class="navbtn" data-view="mapview" onclick="go('mapview')">🗺️ Map & Hotspots</button>
-   <button class="navbtn" data-view="photos" onclick="go('photos')">📷 Fixed-Point Photos</button>
-   <button class="navbtn" data-view="training" onclick="go('training')">🎓 Field Guide</button>
-   <button class="navbtn" data-view="brief" onclick="go('brief')">📄 Community Brief</button>
-   <button class="navbtn" data-perm="admin" data-view="settings" onclick="go('settings')">⚙️ Settings & Users</button>
+   <button class="navbtn active" data-view="home" onclick="go('home')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Dashboard</span></button>
+   <div class="navgroup">Field work</div>
+   <button class="navbtn" data-perm="report" data-view="report" onclick="go('report')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM12 8v8M8 12h8"/></svg><span>New observation</span></button>
+   <button class="navbtn" data-view="coral" onclick="go('coral')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-6m0 0-4-4V6m4 9 4-4V5m-8 6L5 9m11 2 3-2M12 15V8M8 6 7 3m9 2 1-2"/></svg><span>Coral photo map</span></button>
+   <button class="navbtn" data-view="photos" onclick="go('photos')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v12H4zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/></svg><span>Fixed-point photos</span></button>
+   <div class="navgroup">Records</div>
+   <button class="navbtn" data-view="observations" onclick="go('observations')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v3H9zM7 4.5H5V21h14V4.5h-2M8.5 11h7M8.5 15h5"/></svg><span>Observation log</span></button>
+   <button class="navbtn" data-view="mapview" onclick="go('mapview')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg><span>Map and hotspots</span></button>
+   <button class="navbtn" data-view="sites" onclick="go('sites')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></svg><span>Site registry</span></button>
+   <div class="navgroup">Resources</div>
+   <button class="navbtn" data-view="training" onclick="go('training')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2zm0 0v15a1 1 0 0 0 1 1h14M8 7h7"/></svg><span>Field guide</span></button>
+   <button class="navbtn" data-view="brief" onclick="go('brief')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h5"/></svg><span>Community brief</span></button>
+   <div class="navgroup" data-perm="admin">Admin</div>
+   <button class="navbtn" data-perm="admin" data-view="settings" onclick="go('settings')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4M4 12h14"/></svg><span>Settings and users</span></button>
  </aside>
 
  <main>
@@ -298,18 +349,18 @@ body.on-login .brand h1{color:#fff}body.on-login .brand p{color:#BFE9E4}
     </div>
     <div class="hero-card">
       <h3><span class="live" aria-hidden="true"></span>Field status</h3>
-      <div class="stat-row"><span>Coral photos mapped</span><b id="coralCount0">0</b></div>
-      <div class="stat-row"><span>Reports needing review</span><b id="reviewCount">0</b></div>
-      <div class="stat-row"><span>Waiting to upload (this phone)</span><b id="offlineCount">0</b></div>
-      <div class="stat-row"><span>Sites with repeat photos</span><b id="repeatCount">0</b></div>
-      <div class="stat-row"><span>Validated attention sites</span><b id="alertCount">0</b></div>
+      <button type="button" class="stat-row" onclick="go('coral')"><span>Coral photos mapped</span><span class="stat-val"><b id="coralCount0">0</b><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+      <button type="button" class="stat-row" onclick="openLog({status:'__action'})"><span>Reports needing review</span><span class="stat-val"><b id="reviewCount">0</b><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+      <button type="button" class="stat-row" onclick="showOutbox()"><span>Waiting to upload (this phone)</span><span class="stat-val"><b id="offlineCount">0</b><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+      <button type="button" class="stat-row" onclick="go('photos')"><span>Sites with repeat photos</span><span class="stat-val"><b id="repeatCount">0</b><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+      <button type="button" class="stat-row" onclick="go('mapview')"><span>Validated attention sites</span><span class="stat-val"><b id="alertCount">0</b><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
     </div>
    </div>
-   <div class="grid four" style="margin-top:16px">
-    <div class="card kpi"><div class="n" id="kTotal">0</div><div class="label">Total observations</div></div>
-    <div class="card kpi"><div class="n" id="kValidated">0</div><div class="label">Validated</div></div>
-    <div class="card kpi"><div class="n" id="kSites">0</div><div class="label">Registered sites</div></div>
-    <div class="card kpi"><div class="n" id="kHigh">0</div><div class="label">High severity (validated)</div></div>
+   <div class="grid four kpis" style="margin-top:16px">
+    <button type="button" class="card kpi kpi-link" onclick="openLog()"><span class="kpi-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v3H9zM7 4.5H5V21h14V4.5h-2M8.5 11h7M8.5 15h5"/></svg></span><div class="n" id="kTotal">0</div><div class="label">Total observations</div><span class="kpi-go">All reports<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+    <button type="button" class="card kpi kpi-link" onclick="openLog({status:'Validated'})"><span class="kpi-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM8 12.5l2.5 2.5L16 9.5"/></svg></span><div class="n" id="kValidated">0</div><div class="label">Validated</div><span class="kpi-go">Validated reports<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+    <button type="button" class="card kpi kpi-link" onclick="go('sites')"><span class="kpi-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></svg></span><div class="n" id="kSites">0</div><div class="label">Registered sites</div><span class="kpi-go">Site registry<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+    <button type="button" class="card kpi kpi-link" onclick="openLog({status:'Validated',severity:'High'})"><span class="kpi-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20zM12 10v4M12 17h.01"/></svg></span><div class="n" id="kHigh">0</div><div class="label">High severity (validated)</div><span class="kpi-go">High-severity reports<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
    </div>
    <div class="grid two" style="margin-top:16px">
     <div class="card"><h3>Current report status</h3><div id="statusBars"></div></div>
@@ -326,8 +377,8 @@ body.on-login .brand h1{color:#fff}body.on-login .brand p{color:#BFE9E4}
     <h2>Upload Coral Photo</h2>
     <div class="steps"><span>1 Choose photos</span><span>2 Set location</span><span>3 Add details</span><span>4 Save</span></div>
     <div class="actions">
-      <label class="btn coral bigbtn" style="margin:0">📷 Take photo<input type="file" accept="image/*" capture="environment" class="sr-only" onchange="addPendingFiles(this.files);this.value=''"></label>
-      <label class="btn secondary bigbtn" style="margin:0">🖼️ Choose from gallery (several allowed)<input type="file" accept="image/*" multiple class="sr-only" onchange="addPendingFiles(this.files);this.value=''"></label>
+      <label class="btn coral bigbtn" style="margin:0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v12H4zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/></svg><span>Take photo</span><input type="file" accept="image/*" capture="environment" class="sr-only" onchange="addPendingFiles(this.files);this.value=''"></label>
+      <label class="btn secondary bigbtn" style="margin:0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h14v12H3zM7 3h14v12M3 15l4-4 4 4 2-2 4 4M8.5 9.5h.01"/></svg><span>Choose from gallery</span><input type="file" accept="image/*" multiple class="sr-only" onchange="addPendingFiles(this.files);this.value=''"></label>
     </div>
     <p class="small muted" id="pendingCount" style="margin:12px 0 8px">No photos selected yet.</p>
     <div id="pendingList" class="list"></div>
@@ -335,9 +386,9 @@ body.on-login .brand h1{color:#fff}body.on-login .brand p{color:#BFE9E4}
     <div id="uploadSteps" hidden>
      <h3 style="margin-top:18px">Set the location</h3>
      <div class="seg" id="locModes" role="group" aria-label="Location method">
-       <button type="button" data-mode="gps" aria-pressed="true" onclick="setLocMode('gps')"><b>📡 Photo or phone GPS</b><span>Uses GPS saved in the photo, or your phone's GPS now</span></button>
-       <button type="button" data-mode="pin" aria-pressed="false" onclick="setLocMode('pin')"><b>📍 Drop a pin</b><span>Tap the spot on the map</span></button>
-       <button type="button" data-mode="boat" aria-pressed="false" onclick="setLocMode('boat')"><b>🚤 Dive site / boat GPS</b><span>For underwater photos, where GPS doesn't work</span></button>
+       <button type="button" data-mode="gps" aria-pressed="true" onclick="setLocMode('gps')"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Photo or phone GPS</b><span>Uses GPS saved in the photo, or your phone's GPS now</span></button>
+       <button type="button" data-mode="pin" aria-pressed="false" onclick="setLocMode('pin')"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></svg>Drop a pin</b><span>Tap the spot on the map</span></button>
+       <button type="button" data-mode="boat" aria-pressed="false" onclick="setLocMode('boat')"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15l2 5h14l2-5zM12 3v12M12 4l6 8H6zM2 21h20"/></svg>Dive site or boat GPS</b><span>For underwater photos, where GPS doesn't work</span></button>
      </div>
      <div id="locGps" class="notice info" style="margin-top:10px">Photos that have GPS saved in them are placed automatically. For the rest, use your phone's GPS, but only if you are standing at the spot now.
        <div class="actions" style="margin-top:8px"><button type="button" class="btn secondary" onclick="applyPhoneGPS()">Use phone GPS for photos without a location</button></div>
@@ -447,9 +498,10 @@ body.on-login .brand h1{color:#fff}body.on-login .brand p{color:#BFE9E4}
     <div class="item-head"><div><h2>Observation Log</h2><p class="small muted">Review, validate, and inspect completeness.</p></div><div class="actions" data-perm="export"><button class="btn secondary" onclick="exportCSV()">CSV</button><button class="btn secondary" onclick="exportGeoJSON()">GeoJSON</button><button class="btn secondary" onclick="exportJSON()">JSON backup</button></div></div>
     <div class="grid three" style="margin:12px 0">
       <input id="searchBox" placeholder="Search site, note, category..." aria-label="Search observations" oninput="renderObservations()">
-      <select id="statusFilter" aria-label="Filter by status" onchange="renderObservations()"><option value="">All validation status</option><option>Pending</option><option>Needs Review</option><option>Validated</option><option>Rejected</option></select>
+      <select id="statusFilter" aria-label="Filter by status" onchange="renderObservations()"><option value="">All validation status</option><option value="__action">Needs action (pending or needs review)</option><option>Pending</option><option>Needs Review</option><option>Validated</option><option>Rejected</option></select>
       <select id="severityFilter" aria-label="Filter by severity" onchange="renderObservations()"><option value="">All severity</option><option>Low</option><option>Moderate</option><option>High</option></select>
     </div>
+    <div id="logFilterNote" class="filter-note" hidden></div>
     <div id="obsList" class="list"></div>
    </div>
   </section>
@@ -531,12 +583,12 @@ body.on-login .brand h1{color:#fff}body.on-login .brand p{color:#BFE9E4}
     <div class="card">
       <h2>Good evidence checklist</h2>
       <div class="list">
-       <div class="item">📍 Capture a location or clearly identify the site.</div>
-       <div class="item">⏱️ Record how long you looked and how (shore, snorkel, boat).</div>
-       <div class="item">📷 Take one wide photo and one close photo when possible.</div>
-       <div class="item">📝 Describe what you saw, not what you assume caused it.</div>
-       <div class="item">🔁 Repeat observations from the same site when monitoring change.</div>
-       <div class="item">⚠️ Escalate urgent incidents through official channels.</div>
+       <div class="item check-item"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM8 12.5l2.5 2.5L16 9.5"/></svg><span>Capture a location or clearly identify the site.</span></div>
+       <div class="item check-item"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM8 12.5l2.5 2.5L16 9.5"/></svg><span>Record how long you looked and how (shore, snorkel, boat).</span></div>
+       <div class="item check-item"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM8 12.5l2.5 2.5L16 9.5"/></svg><span>Take one wide photo and one close photo when possible.</span></div>
+       <div class="item check-item"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM8 12.5l2.5 2.5L16 9.5"/></svg><span>Describe what you saw, not what you assume caused it.</span></div>
+       <div class="item check-item"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM8 12.5l2.5 2.5L16 9.5"/></svg><span>Repeat observations from the same site when monitoring change.</span></div>
+       <div class="item check-item"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM8 12.5l2.5 2.5L16 9.5"/></svg><span>Escalate urgent incidents through official channels.</span></div>
       </div>
       <h3 style="margin-top:16px">Severity guide</h3>
       <table><tr><th>Level</th><th>Use when</th></tr>
@@ -596,7 +648,7 @@ body.on-login .brand h1{color:#fff}body.on-login .brand p{color:#BFE9E4}
 </div>
 
 <nav class="mobile-nav" id="mobileNav" hidden aria-label="Quick navigation">
- <button onclick="go('home')">🏠<br>Home</button><button onclick="go('coral')">🪸<br>Coral</button><button data-perm="report" onclick="go('report')">➕<br>Report</button><button onclick="go('mapview')">🗺️<br>Map</button><button onclick="toggleMore()" aria-controls="sidebar" id="moreBtn" aria-expanded="false">☰<br>More</button>
+ <button onclick="go('home')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button><button onclick="go('coral')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-6m0 0-4-4V6m4 9 4-4V5m-8 6L5 9m11 2 3-2M12 15V8M8 6 7 3m9 2 1-2"/></svg><span>Coral</span></button><button data-perm="report" onclick="go('report')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM12 8v8M8 12h8"/></svg><span>Report</span></button><button onclick="go('mapview')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg><span>Map</span></button><button aria-controls="sidebar" id="moreBtn" aria-expanded="false" onclick="toggleMore()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>More</span></button>
 </nav>
 <div class="toast-wrap" id="toasts" role="status" aria-live="polite"></div>
 
@@ -1323,13 +1375,13 @@ function validationPanel(o){
 }
 function renderObservations(){
  const q=($('searchBox').value||'').toLowerCase(),sf=$('statusFilter').value,sevf=$('severityFilter').value;
- const arr=db.observations.filter(o=>{const site=siteById(o.siteId);const txt=[site.code,site.name,o.notes,o.createdBy,...o.types,...Object.values(o.details||{})].join(' ').toLowerCase();return(!q||txt.includes(q))&&(!sf||o.status===sf)&&(!sevf||sevFinal(o)===sevf)}).sort((a,b)=>String(b.dt).localeCompare(String(a.dt)));
+ const arr=db.observations.filter(o=>{const site=siteById(o.siteId);const txt=[site.code,site.name,o.notes,o.createdBy,...o.types,...Object.values(o.details||{})].join(' ').toLowerCase();return(!q||txt.includes(q))&&(!sf||(sf==='__action'?['Pending','Needs Review'].includes(o.status):o.status===sf))&&(!sevf||sevFinal(o)===sevf)}).sort((a,b)=>String(b.dt).localeCompare(String(a.dt)));
  $('obsList').innerHTML=arr.length?arr.map(o=>{const s=siteById(o.siteId);const sevChanged=o.severityValidated&&o.severityValidated!==o.severity;
-  return `<div class="item"><div class="item-head"><div><b>${esc(s.code)} • ${esc(s.name)}</b><div class="tiny muted">${fmtDT(o.dt)} • ${esc(o.observer)} • by ${esc(o.createdBy)}</div></div><div>${sevBadge(sevFinal(o))} ${statusBadge(o.status)}</div></div>
+  return `<div class="item" id="obs-${o.id}"><div class="item-head"><div><b>${esc(s.code)} • ${esc(s.name)}</b><div class="tiny muted">${fmtDT(o.dt)} • ${esc(o.observer)} • by ${esc(o.createdBy)}</div></div><div>${sevBadge(sevFinal(o))} ${statusBadge(o.status)}</div></div>
   <div style="margin:8px 0">${o.types.map(t=>`<span class="badge b-cat">${esc(t)}</span>`).join('')}</div>
   <div class="small">${esc(o.notes||'No notes')}</div>
   <details><summary>Details and effort</summary>${detailTable(o)}</details>
-  <div class="tiny muted" style="margin-top:7px">Completeness ${o.quality}% • ${o.sync==='queued'?'Not yet shared':'Shared'}${o.gpsAccuracy?' • GPS ±'+o.gpsAccuracy+' m':o.lat!=null?' • manual coordinates':''}${sevChanged?' • reporter said '+esc(o.severity):''}</div>
+  <div class="tiny muted" style="margin-top:7px">${o.quality!=null?'Completeness '+o.quality+'% • ':''}${o.sync==='queued'?'Not yet shared':'Shared'}${o.gpsAccuracy?' • GPS ±'+o.gpsAccuracy+' m':o.lat!=null?' • manual coordinates':''}${sevChanged?' • reporter said '+esc(o.severity):''}</div>
   ${o.validatorNote?`<div class="notice" style="margin-top:8px"><b>Validator note:</b> ${esc(o.validatorNote)}${o.reviewedBy?` <span class="muted">(${esc(o.reviewedBy)}, ${fmtDT(o.reviewedAt)})</span>`:''}</div>`:''}
   ${o.photoPath?`<img data-media="${esc(o.photoPath)}" src="${PLACEHOLDER}" alt="Photo evidence for ${esc(s.code)}" style="max-width:220px;max-height:150px;object-fit:cover;border-radius:11px;margin-top:8px">`:''}
   ${o.history.length?`<details><summary>Review history (${o.history.length})</summary><table style="margin-top:6px">${o.history.map(h=>`<tr><td>${fmtDT(h.at)}</td><td>${esc(h.by)}</td><td>${esc(h.from)} → ${esc(h.to)}${h.severity?' • '+esc(h.severity):''}</td><td>${esc(h.note)}</td></tr>`).join('')}</table></details>`:''}
@@ -1402,7 +1454,7 @@ function renderPhotos(){
 
 /* ======================= Analysis & observation map ======================= */
 function countBy(arr,getter){const c={};arr.forEach(x=>[].concat(getter(x)).forEach(k=>c[k]=(c[k]||0)+1));return c}
-function barRows(obj){const entries=Object.entries(obj).sort((a,b)=>b[1]-a[1]),m=Math.max(1,...entries.map(x=>x[1]));return entries.map(([k,v])=>`<div class="barrow"><div class="small">${esc(k)}</div><div class="bar"><span style="width:${v/m*100}%"></span></div><b>${v}</b></div>`).join('')||'<div class="muted">No data.</div>'}
+function barRows(obj,act){const entries=Object.entries(obj).sort((a,b)=>b[1]-a[1]),m=Math.max(1,...entries.map(x=>x[1]));return entries.map(([k,v])=>act?`<button type="button" class="barrow barlink" data-key="${esc(k)}" onclick="${act}(this.dataset.key)" title="Show these reports"><span class="small">${esc(k)}</span><span class="bar"><span style="width:${v/m*100}%"></span></span><b>${v}</b></button>`:`<div class="barrow"><div class="small">${esc(k)}</div><div class="bar"><span style="width:${v/m*100}%"></span></div><b>${v}</b></div>`).join('')||emptyState('Nothing to show yet.')}
 function getHotspots({validatedOnly=true}={}){
  const days=+cfg.hotspotDays||90,cutoff=Date.now()-days*864e5,rows=[];
  for(const s of db.sites){
@@ -1446,6 +1498,7 @@ async function renderMap(){
  obsCoralLayer.clearLayers();
  db.coral.forEach((x,i)=>L.marker([x.lat,x.lng],{icon:photoIcon(thumbs[i]),alt:'Coral photo'}).bindPopup(()=>coralPopup(x,thumbs[i]),{maxWidth:260}).addTo(obsCoralLayer));
 }
+function emptyState(text,action){return `<div class="empty"><span>${esc(text)}</span>${action?`<button type="button" class="btn secondary" style="padding:7px 12px" onclick="${action[1]}">${esc(action[0])}</button>`:''}</div>`}
 function renderHome(){
  $('heroBadge').textContent=`Pilot site: Barangay ${cfg.barangay}, ${cfg.municipality}, ${cfg.province}`;
  $('heroText').textContent=`A student-led citizen-science system for documenting reef conditions, coral photos, repeat observations and community concerns${cfg.context?' '+cfg.context:''}.`;
@@ -1454,10 +1507,33 @@ function renderHome(){
  $('coralCount0').textContent=db.coral.length;
  $('offlineCount').textContent=outboxCount;$('reviewCount').textContent=db.observations.filter(o=>['Pending','Needs Review'].includes(o.status)).length;
  $('repeatCount').textContent=Object.values(countBy(db.photos,p=>p.siteId)).filter(n=>n>=2).length;$('alertCount').textContent=getHotspots().length;
- $('statusBars').innerHTML=barRows(countBy(db.observations,o=>o.status));
- $('topConditions').innerHTML=barRows(countBy(val,o=>o.types));
- const ev=[...db.observations.map(o=>({t:o.dt,h:`${esc(siteById(o.siteId).code)} • ${esc(o.types.join(', '))}`,s:esc(o.status)})),...db.coral.map(c=>({t:c.date+'T'+(c.timeTaken||'00:00'),h:`${esc(siteById(c.siteId).code)} • Coral photo${c.depth!=null?' at '+esc(c.depth)+' m':''}`,s:'by '+esc(c.uploadedBy||'')}))].sort((a,b)=>String(b.t).localeCompare(String(a.t))).slice(0,6);
- $('recentActivity').innerHTML=ev.map(e=>`<div class="event"><b>${e.h}</b><div class="tiny muted">${fmtDT(e.t)} • ${e.s}</div></div>`).join('')||'<div class="muted">No activity yet.</div>';
+ $('statusBars').innerHTML=db.observations.length?barRows(countBy(db.observations,o=>o.status),'openLogStatus'):emptyState('No reports yet.',can('report')?['Submit the first report',"go('report')"]:null);
+ const waiting=db.observations.some(o=>['Pending','Needs Review'].includes(o.status));
+ $('topConditions').innerHTML=val.length?barRows(countBy(val,o=>o.types),'openLogCondition'):emptyState('No validated reports yet.',can('validate')&&waiting?['Review reports',"openLog({status:'__action'})"]:null);
+ const chev="<svg class=\"chev\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9 6l6 6-6 6\"/></svg>";
+ const ev=[...db.observations.map(o=>({t:o.dt,h:`${esc(siteById(o.siteId).code)} • ${esc(o.types.join(', '))}`,s:statusBadge(o.status),act:`openObservation(${o.id})`})),...db.coral.map(c=>({t:c.date+'T'+(c.timeTaken||'00:00'),h:`${esc(siteById(c.siteId).code)} • Coral photo${c.depth!=null?' at '+esc(c.depth)+' m':''}`,s:'<span class="tiny muted">by '+esc(c.uploadedBy||'')+'</span>',act:`openPhoto(${c.id})`}))].sort((a,b)=>String(b.t).localeCompare(String(a.t))).slice(0,6);
+ $('recentActivity').innerHTML=ev.length?ev.map(e=>`<button type="button" class="event evlink" onclick="${e.act}"><span class="ev-main"><b>${e.h}</b><span class="tiny muted">${fmtDT(e.t)}</span></span><span class="ev-side">${e.s}${chev}</span></button>`).join(''):emptyState('No activity yet. New reports and coral photos will appear here.');
+}
+function openLog({status='',severity='',q=''}={}){$('statusFilter').value=status;$('severityFilter').value=severity;$('searchBox').value=q;go('observations')}
+function openLogStatus(k){openLog({status:k})}
+function openLogCondition(k){openLog({status:'Validated',q:k})}
+function clearLogFilters(){openLog({})}
+function openObservation(id){
+ openLog({});
+ setTimeout(()=>{const el=document.getElementById('obs-'+id);if(!el)return;el.scrollIntoView({behavior:REDUCE.matches?'auto':'smooth',block:'center'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')},150);
+}
+function updateFilterNote(){
+ const parts=[];const sf=$('statusFilter').value,sv=$('severityFilter').value,q=$('searchBox').value.trim();
+ if(sf)parts.push(sf==='__action'?'needs action':sf.toLowerCase());if(sv)parts.push(sv.toLowerCase()+' severity');if(q)parts.push(`“${q}”`);
+ const shown=document.querySelectorAll('#obsList .item[id^="obs-"]').length,note=$('logFilterNote');
+ note.hidden=!parts.length;
+ if(parts.length)note.innerHTML=`<span>Showing ${shown} of ${db.observations.length} reports: ${esc(parts.join(', '))}</span><button type="button" class="btn secondary" style="padding:6px 12px" onclick="clearLogFilters()">Clear filters</button>`;
+}
+async function showOutbox(){
+ const ob=await outboxGet();const kind={observations:'Reef observation',coral_photos:'Coral photo',fixed_photos:'Fixed-point photo'};
+ showModal(`<div class="item-head"><h2 style="margin:0">Waiting to upload</h2><button class="btn secondary" onclick="closeModal()" aria-label="Close">✕</button></div>
+  <p class="small muted">Records saved on this phone while there was no signal. They upload by themselves when the connection returns.</p>
+  ${ob.length?`<table><tr><th>Record</th><th>Saved</th><th>Status</th></tr>${ob.map(x=>`<tr><td>${esc(kind[x.table]||x.table)}</td><td>${fmtDT(x.queuedAt)}</td><td>${x.error?'<span class="badge b-reject">'+esc(x.error)+'</span>':'<span class="badge b-pending">Waiting for signal</span>'}</td></tr>`).join('')}</table><div class="actions" style="margin-top:14px"><button class="btn" onclick="closeModal();flushOutbox()">Upload now</button></div>`:emptyState('Nothing is waiting. Everything saved on this phone has been uploaded.')}`);
 }
 function renderBrief(){
  const val=db.observations.filter(o=>o.status==='Validated');
@@ -1610,6 +1686,7 @@ function growBars(root){
  root.querySelectorAll('.bar span').forEach(sp=>{const w=sp.style.width;if(sp.dataset.w===w)return;sp.dataset.w=w;sp.style.width='0';requestAnimationFrame(()=>requestAnimationFrame(()=>{sp.style.width=w}))});
 }
 function greeting(){const h=new Date().getHours();return h<12?'Good morning':h<18?'Good afternoon':'Good evening'}
+const _roNote=renderObservations;renderObservations=function(){_roNote();updateFilterNote()};
 const _renderHome=renderHome;renderHome=function(){
  _renderHome();
  if(currentUser)$('heroGreet').textContent=`${greeting()}, ${String(currentUser.name||'').split(' ')[0]}.`;
