@@ -768,7 +768,7 @@ async function signUp(e){
  const btn=e.submitter||$('signUpForm').querySelector('[type=submit]');btn.disabled=true;
  const {data,error}=await sb.auth.signUp({email,password:pw,options:{data:{display_name:name},emailRedirectTo:location.origin+location.pathname}});
  btn.disabled=false;
- if(error){authMsg(error.message,'alert');return}
+ if(error){authMsg(/rate limit/i.test(error.message)?'Sign-ups are busy right now (too many confirmation emails this hour). Please ask the project admin to add your account directly, or try again in an hour.':error.message,'alert');return}
  $('suPassword').value='';
  if(!data.session){authMode('signin');$('siEmail').value=email;authMsg('Account created. Check your email for a confirmation link, then sign in here.','info')}
 }
