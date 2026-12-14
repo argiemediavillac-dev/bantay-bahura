@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="theme-color" content="#0b6e75"/>
+<title>Bantay Bahura</title>
+<link rel="manifest" href="manifest.webmanifest"/>
+<link rel="icon" type="image/png" href="icons/icon-192.png"/>
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png"/>
+<meta name="description" content="Citizen-science reef observation and coral photo mapping for Barangay Kamanga, Maasim, Sarangani."/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.min.css"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.Default.min.css"/>
+<style>
+:root{
+ --bg:#f4fbfb;--card:#fff;--ink:#15323a;--muted:#5d7a81;--brand:#0b6e75;--brand2:#13a0aa;
+ --accent:#f2c14e;--danger:#c84a46;--ok:#2c8b62;--warn:#bb7a10;--border:#d8eaec;--coral:#ff7a59;
+ --shadow:0 12px 34px rgba(12,75,80,.09)
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+button,input,select,textarea{font:inherit}
+:focus-visible{outline:3px solid var(--brand2);outline-offset:2px}
+header{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+.topbar{max-width:1280px;margin:auto;padding:10px 16px;display:flex;gap:12px;align-items:center}
+.logo{width:44px;height:44px;border-radius:15px;background:linear-gradient(135deg,var(--brand),var(--brand2));display:grid;place-items:center;color:white;font-size:24px}
+.brand h1{font-size:18px;margin:0}.brand p{margin:1px 0 0;color:var(--muted);font-size:12px}
+.userchip{margin-left:auto;display:flex;align-items:center;gap:8px;background:#eef8f8;padding:7px 10px;border-radius:999px;font-size:12px}
+.container{max-width:1280px;margin:auto;padding:22px 16px 80px}
+.layout{display:grid;grid-template-columns:230px 1fr;gap:18px}
+.sidebar{background:white;border:1px solid var(--border);border-radius:18px;padding:10px;box-shadow:var(--shadow);height:max-content;position:sticky;top:78px}
+.navbtn{width:100%;border:0;background:transparent;text-align:left;padding:10px 11px;border-radius:11px;cursor:pointer;color:var(--ink);margin:2px 0}
+.navbtn.active,.navbtn:hover{background:#e8f6f7;color:var(--brand)}
+.view{display:none}.view.active{display:block}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:18px;box-shadow:var(--shadow)}
+.grid{display:grid;gap:15px}.two{grid-template-columns:1fr 1fr}.three{grid-template-columns:repeat(3,1fr)}.four{grid-template-columns:repeat(4,1fr)}
+.hero{background:linear-gradient(135deg,#0b6e75,#0f8e98);color:white;border-radius:24px;padding:28px;display:grid;grid-template-columns:1.35fr .75fr;gap:20px;box-shadow:var(--shadow)}
+.hero h2{font-size:31px;margin:0 0 8px}.hero p{line-height:1.6;margin:0;opacity:.95}.hero-card{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:16px}
+.hero-card .small{margin:4px 0}
+.kpi{padding:16px}.kpi .n{font-size:28px;font-weight:800}.kpi .label{font-size:12px;color:var(--muted)}
+h2,h3,h4{margin-top:0}.muted{color:var(--muted)}.small{font-size:12px}.tiny{font-size:11px}
+.btn{border:0;border-radius:11px;padding:10px 13px;font-weight:700;cursor:pointer;background:var(--brand);color:#fff;text-decoration:none;display:inline-block;text-align:center}
+.btn.secondary{background:#e8f6f7;color:var(--brand)}.btn.warn{background:var(--accent);color:#4b3800}.btn.danger{background:var(--danger)}.btn.coral{background:var(--coral)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.bigbtn{font-size:16px;padding:14px 18px;border-radius:14px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.field{margin-bottom:12px}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+label{font-size:12px;font-weight:700;display:block;margin-bottom:6px}
+input,select,textarea{width:100%;padding:10px 11px;border:1px solid var(--border);border-radius:11px;background:white;color:var(--ink)}
+textarea{min-height:95px;resize:vertical}
+.checkgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.check{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--border);border-radius:11px;padding:9px;background:#fbfefe;font-weight:400;font-size:14px;margin:0}
+.check input{width:auto;margin-top:2px}
+.grouphead{font-size:12px;font-weight:700;color:var(--muted);margin:12px 0 6px;text-transform:uppercase;letter-spacing:.04em}
+.badge{display:inline-block;padding:5px 8px;border-radius:999px;font-size:11px;font-weight:700}
+.b-low{background:#e6f5ee;color:#2b805d}.b-mod{background:#fff3d1;color:#866500}.b-high{background:#fde6e4;color:#a23c38}
+.b-pending{background:#eef3f5;color:#5b6b71}.b-review{background:#fff2cf;color:#866500}.b-valid{background:#e6f5ee;color:#2b805d}.b-reject{background:#fde6e4;color:#a23c38}
+.b-cat{background:#eef8f8;color:#0b6e75;margin:2px}
+.item{border:1px solid var(--border);border-radius:14px;padding:13px;background:white}.list{display:grid;gap:10px}.item-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.notice{padding:12px 13px;border-radius:12px;background:#fff8dc;border:1px solid #f0df9f;font-size:12px;line-height:1.5}
+.notice.alert{background:#fdecea;border-color:#f1b8b4}
+.notice.info{background:#eef8f8;border-color:#cbe7ea}
+.notice ul{margin:6px 0 0;padding-left:18px}
+.mapbox{border-radius:16px;border:1px solid var(--border);background:#e8f6f7;position:relative;z-index:0;isolation:isolate}
+#leafletMap{height:440px}#coralMap{height:460px}#pinMap{height:340px}
+.mapfallback{height:100%;display:grid;place-items:center;text-align:center;padding:20px;color:var(--muted);font-size:13px}
+.maptools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:11px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.barrow{display:grid;grid-template-columns:170px 1fr 44px;gap:10px;align-items:center;margin:8px 0}.bar{height:10px;border-radius:999px;background:#e9f0f2;overflow:hidden}.bar span{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--brand2))}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:7px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}th{color:var(--muted);font-weight:700}
+.score{display:inline-grid;place-items:center;min-width:42px;height:28px;border-radius:999px;background:#eef8f8;color:var(--brand);font-weight:800;padding:0 8px}
+.login-wrap{min-height:70vh;display:grid;place-items:center}.login{max-width:480px;width:100%}
+.timeline{border-left:3px solid #d9eaec;margin-left:8px;padding-left:18px}.event{position:relative;margin:0 0 15px}.event:before{content:"";position:absolute;width:10px;height:10px;background:var(--brand);border-radius:50%;left:-24px;top:4px}
+.sitecode{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#edf5f6;padding:3px 6px;border-radius:7px;font-size:11px}
+.vpanel{margin-top:10px;padding:10px;border:1px dashed #b7dde0;border-radius:12px;background:#f8fdfd}
+.detailtbl td:first-child{color:var(--muted);width:40%}
+details summary{cursor:pointer;font-size:12px;color:var(--brand);font-weight:700;margin-top:8px}
+.rubric{font-size:11px;color:var(--muted);line-height:1.5;margin-top:4px}
+/* Coral photos */
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px}.steps span{font-size:11px;background:#eef8f8;color:var(--brand);border-radius:999px;padding:4px 9px;font-weight:700}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.seg button{border:1px solid var(--border);background:#fff;border-radius:12px;padding:10px;cursor:pointer;text-align:left;color:var(--ink)}
+.seg button b{display:block;font-size:13px}.seg button span{font-size:11px;color:var(--muted)}
+.seg button[aria-pressed="true"]{border-color:#8ccdd1;background:#eefafa;box-shadow:inset 0 0 0 1px #8ccdd1}
+.uprow{display:grid;grid-template-columns:64px 1fr 100px 38px;gap:10px;align-items:center;border:1px solid var(--border);border-radius:12px;padding:8px;background:#fff;cursor:pointer}
+.uprow.active{border-color:var(--brand2);box-shadow:inset 0 0 0 2px var(--brand2)}
+.uprow img{width:64px;height:64px;object-fit:cover;border-radius:9px;background:#dbe9ec}
+.photo-pin{background:none;border:0}
+.photo-pin img{width:40px;height:40px;border-radius:50%;border:3px solid var(--coral);object-fit:cover;box-shadow:0 2px 7px rgba(0,0,0,.4);background:#fff;display:block}
+.photo-pin.active img{border-color:#ffe066;width:46px;height:46px;margin:-3px}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.gcard{border:1px solid var(--border);border-radius:14px;overflow:hidden;background:#fff;cursor:pointer;text-align:left;padding:0;color:var(--ink)}
+.gcard img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#dbe9ec}
+.gcard .meta{padding:8px;font-size:11px;line-height:1.45}
+.modal{position:fixed;inset:0;z-index:2000;background:rgba(10,30,35,.62);display:grid;place-items:center;padding:12px}
+.modal-box{background:#fff;border-radius:18px;max-width:880px;width:100%;max-height:92vh;overflow:auto;padding:16px}
+.modal-img{width:100%;max-height:58vh;object-fit:contain;background:#0b1c20;border-radius:12px;display:block}
+.toast-wrap{position:fixed;z-index:2100;left:50%;transform:translateX(-50%);bottom:84px;display:grid;gap:8px;width:min(92vw,420px)}
+.toast{background:#15323a;color:white;padding:11px 14px;border-radius:12px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.toast.err{background:#a23c38}.toast.ok{background:#2c8b62}
+.mobile-nav{display:none}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:900px){
+ .layout{grid-template-columns:1fr}.sidebar{display:none}
+ .sidebar.open{display:block;position:fixed;z-index:70;left:8px;right:8px;bottom:70px;top:auto;max-height:70vh;overflow:auto}
+ .hero{grid-template-columns:1fr}.four,.three,.two{grid-template-columns:1fr 1fr}
+ .mobile-nav{display:flex;position:fixed;z-index:60;left:8px;right:8px;bottom:8px;background:white;border:1px solid var(--border);border-radius:15px;padding:5px;box-shadow:0 12px 30px rgba(0,0,0,.15);justify-content:space-around}
+ .mobile-nav button{border:0;background:transparent;font-size:11px;padding:7px;color:var(--ink)}
+}
+@media(max-width:560px){.four,.three,.two,.row,.row3,.checkgrid,.seg{grid-template-columns:1fr}.hero h2{font-size:26px}.container{padding:14px 10px 78px}.topbar{padding:9px 10px}.userchip span{display:none}.barrow{grid-template-columns:110px 1fr 30px}.uprow{grid-template-columns:56px 1fr 76px 34px}.uprow img{width:56px;height:56px}}
+@media print{header,.sidebar,.mobile-nav,.no-print,.toast-wrap{display:none!important}.container{max-width:none;padding:0}.layout{display:block}.view{display:none!important}#brief.view{display:block!important}.card{box-shadow:none;border:0}}
+</style>
+</head>
+<body>
+<header>
+ <div class="topbar">
+   <div class="logo" aria-hidden="true">🐠</div>
+   <div class="brand"><h1 id="brandName">Bantay Bahura</h1><p>Citizen Science Reef Observation System</p></div>
+   <div class="userchip" id="userChip" hidden><span id="userRoleText">Guest</span><button class="btn secondary" style="padding:6px 9px" onclick="logout()">Sign out</button></div>
+ </div>
+</header>
+
+<div class="container">
+<div id="loginView" class="login-wrap" hidden>
+ <div class="card login">
+   <h2>Sign in</h2>
+   <p class="muted">Choose your account.</p>
+   <div class="field"><label for="loginUser">Account</label><select id="loginUser"></select></div>
+   <button class="btn" style="width:100%" onclick="login()">Sign in</button>
+   <p class="tiny muted" style="margin-top:12px">Prototype accounts are kept on this device and have no password. The admin adds and manages them in Project Settings. Secure sign-in comes with the server version.</p>
+ </div>
+</div>
+
+<div id="appView" hidden>
+<div class="layout">
+ <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+   <button class="navbtn active" data-view="home" onclick="go('home')">🏠 Dashboard</button>
+   <button class="navbtn" data-view="coral" onclick="go('coral')">🪸 Coral Photo Map</button>
+   <button class="navbtn" data-perm="report" data-view="report" onclick="go('report')">➕ New Observation</button>
+   <button class="navbtn" data-view="observations" onclick="go('observations')">📋 Observation Log</button>
+   <button class="navbtn" data-view="sites" onclick="go('sites')">📍 Site Registry</button>
+   <button class="navbtn" data-view="mapview" onclick="go('mapview')">🗺️ Map & Hotspots</button>
+   <button class="navbtn" data-view="photos" onclick="go('photos')">📷 Fixed-Point Photos</button>
+   <button class="navbtn" data-view="training" onclick="go('training')">🎓 Field Guide</button>
+   <button class="navbtn" data-view="brief" onclick="go('brief')">📄 Community Brief</button>
+   <button class="navbtn" data-perm="admin" data-view="settings" onclick="go('settings')">⚙️ Settings & Users</button>
+ </aside>
+
+ <main>
+  <!-- DASHBOARD -->
+  <section id="home" class="view active">
+   <div class="hero">
+    <div>
+      <div class="badge" id="heroBadge" style="background:rgba(255,255,255,.16);color:white;border:1px solid rgba(255,255,255,.22)">Pilot</div>
+      <h2>Observe. Validate. Learn. Protect.</h2>
+      <p id="heroText">A student-led citizen-science system for documenting reef conditions.</p>
+      <div class="actions" style="margin-top:16px"><button class="btn warn" data-perm="report" onclick="go('report')">Start Field Report</button><button class="btn coral" data-perm="upload" onclick="go('coral')">Upload Coral Photo</button><button class="btn secondary" onclick="go('training')">Open Field Guide</button></div>
+    </div>
+    <div class="hero-card">
+      <h3>Field status</h3>
+      <div class="small">Coral photos mapped: <b id="coralCount0">0</b></div>
+      <div class="small">Reports needing review: <b id="reviewCount">0</b></div>
+      <div class="small">Marked as not yet shared: <b id="offlineCount">0</b></div>
+      <div class="small">Sites with repeat photos: <b id="repeatCount">0</b></div>
+      <div class="small">Validated attention sites: <b id="alertCount">0</b></div>
+    </div>
+   </div>
+   <div class="grid four" style="margin-top:16px">
+    <div class="card kpi"><div class="n" id="kTotal">0</div><div class="label">Total observations</div></div>
+    <div class="card kpi"><div class="n" id="kValidated">0</div><div class="label">Validated</div></div>
+    <div class="card kpi"><div class="n" id="kSites">0</div><div class="label">Registered sites</div></div>
+    <div class="card kpi"><div class="n" id="kHigh">0</div><div class="label">High severity (validated)</div></div>
+   </div>
+   <div class="grid two" style="margin-top:16px">
+    <div class="card"><h3>Current report status</h3><div id="statusBars"></div></div>
+    <div class="card"><h3>Top validated conditions</h3><div id="topConditions"></div></div>
+   </div>
+   <div class="card" style="margin-top:16px">
+     <h3>Recent activity</h3><div id="recentActivity" class="timeline"></div>
+   </div>
+  </section>
+
+  <!-- CORAL PHOTO MAP -->
+  <section id="coral" class="view">
+   <div class="card" data-perm="upload" style="margin-bottom:16px">
+    <h2>Upload Coral Photo</h2>
+    <div class="steps"><span>1 Choose photos</span><span>2 Set location</span><span>3 Add details</span><span>4 Save</span></div>
+    <div class="actions">
+      <label class="btn coral bigbtn" style="margin:0">📷 Take photo<input type="file" accept="image/*" capture="environment" class="sr-only" onchange="addPendingFiles(this.files);this.value=''"></label>
+      <label class="btn secondary bigbtn" style="margin:0">🖼️ Choose from gallery (several allowed)<input type="file" accept="image/*" multiple class="sr-only" onchange="addPendingFiles(this.files);this.value=''"></label>
+    </div>
+    <p class="small muted" id="pendingCount" style="margin:12px 0 8px">No photos selected yet.</p>
+    <div id="pendingList" class="list"></div>
+
+    <div id="uploadSteps" hidden>
+     <h3 style="margin-top:18px">Set the location</h3>
+     <div class="seg" id="locModes" role="group" aria-label="Location method">
+       <button type="button" data-mode="gps" aria-pressed="true" onclick="setLocMode('gps')"><b>📡 Photo or phone GPS</b><span>Uses GPS saved in the photo, or your phone's GPS now</span></button>
+       <button type="button" data-mode="pin" aria-pressed="false" onclick="setLocMode('pin')"><b>📍 Drop a pin</b><span>Tap the spot on the map</span></button>
+       <button type="button" data-mode="boat" aria-pressed="false" onclick="setLocMode('boat')"><b>🚤 Dive site / boat GPS</b><span>For underwater photos, where GPS doesn't work</span></button>
+     </div>
+     <div id="locGps" class="notice info" style="margin-top:10px">Photos that have GPS saved in them are placed automatically. For the rest, use your phone's GPS, but only if you are standing at the spot now.
+       <div class="actions" style="margin-top:8px"><button type="button" class="btn secondary" onclick="applyPhoneGPS()">Use phone GPS for photos without a location</button></div>
+       <div class="tiny muted" style="margin-top:6px">If a photo says "No GPS in photo", the camera's location setting was off, or the phone removed the location when sharing. Drop a pin or use the boat point instead.</div>
+     </div>
+     <div id="locPin" hidden style="margin-top:10px">
+       <div class="notice info">Select a photo in the list above, then tap its spot on the map. Drag a pin to adjust it. The next photo without a location is selected automatically.</div>
+       <div id="pinMap" class="mapbox" style="margin-top:10px"></div>
+     </div>
+     <div id="locBoat" hidden style="margin-top:10px">
+       <div class="notice info">GPS doesn't work underwater. Record the surface or boat position at the dive entry point, then apply it to the photos from that dive.</div>
+       <div class="row" style="margin-top:10px">
+        <div class="field"><label for="boatLat">Surface / boat latitude</label><input id="boatLat" type="number" step="any" min="-90" max="90"></div>
+        <div class="field"><label for="boatLng">Surface / boat longitude</label><input id="boatLng" type="number" step="any" min="-180" max="180"></div>
+       </div>
+       <div class="actions"><button type="button" class="btn secondary" onclick="fillBoatFromSite(true)">Use the site's registered point</button><button type="button" class="btn secondary" onclick="boatFromPhone()">Use phone GPS (on the boat)</button></div>
+       <div class="actions" style="margin-top:8px"><button type="button" class="btn" onclick="applyBoat(false)">Apply to photos without a location</button><button type="button" class="btn secondary" onclick="applyBoat(true)">Apply to all selected photos</button></div>
+     </div>
+
+     <h3 style="margin-top:18px">Add details</h3>
+     <div class="row">
+      <div class="field"><label for="cSite">Site</label><select id="cSite" onchange="fillBoatFromSite(false)"></select></div>
+      <div class="field"><label for="cDate">Date</label><input id="cDate" type="date" oninput="cDateAuto=false"></div>
+     </div>
+     <div class="row">
+      <div class="field"><label for="cDepth">Depth (m), applies to photos with no depth of their own</label><input id="cDepth" type="number" step="0.1" min="0" max="100" inputmode="decimal" placeholder="e.g. 6"></div>
+      <div class="field"><label for="cNotes">Notes</label><input id="cNotes" placeholder="Coral type, condition, anything notable"></div>
+     </div>
+     <div class="actions"><button type="button" class="btn bigbtn" id="saveCoralBtn" onclick="saveCoralBatch()">Save photos</button><button type="button" class="btn secondary" onclick="clearPending()">Cancel</button><span class="small muted" id="saveProgress" aria-live="polite"></span></div>
+     <p class="tiny muted">Photos are compressed on the phone (max 1600 px). The original location data is not kept in the saved image; the coordinates are stored separately.</p>
+    </div>
+   </div>
+
+   <div class="card">
+    <div class="item-head"><div><h2>Coral Photo Map</h2><p class="small muted" id="coralCount">0 photos</p></div>
+      <div class="actions" data-perm="export"><button class="btn secondary" onclick="exportCoralCSV()">CSV</button><button class="btn secondary" onclick="exportKML()">KML (Google Earth)</button></div></div>
+    <div class="filters">
+      <div><label for="fSite">Site</label><select id="fSite" onchange="renderCoral()"></select></div>
+      <div><label for="fFrom">From</label><input id="fFrom" type="date" onchange="renderCoral()"></div>
+      <div><label for="fTo">To</label><input id="fTo" type="date" onchange="renderCoral()"></div>
+      <div><label for="fDmin">Depth min (m)</label><input id="fDmin" type="number" min="0" step="0.5" oninput="renderCoral()"></div>
+      <div><label for="fDmax">Depth max (m)</label><input id="fDmax" type="number" min="0" step="0.5" oninput="renderCoral()"></div>
+      <div style="align-self:end"><button class="btn secondary" style="width:100%" onclick="clearCoralFilters(true)">Clear filters</button></div>
+    </div>
+    <div id="coralMap" class="mapbox"></div>
+    <div class="legend"><span><i style="background:var(--coral)"></i>Coral photo (tap for details)</span><span>Numbered circles group nearby photos; zoom in or tap to expand.</span></div>
+    <h3 style="margin-top:18px">Gallery</h3>
+    <div id="gallery" class="gallery"></div>
+   </div>
+  </section>
+
+  <!-- NEW OBSERVATION -->
+  <section id="report" class="view">
+   <div class="card">
+    <div class="item-head"><div><h2>New Reef Observation</h2><p class="muted small">Record only what you saw yourself. Do not name or accuse anyone.</p></div><span class="score" id="qualityScore" title="Report completeness">0%</span></div>
+    <div class="notice">This app supports citizen science and extension work. Urgent safety, enforcement, fish-kill or environmental incidents must still be reported through barangay, LGU or agency channels.</div>
+    <form id="obsForm" style="margin-top:14px" novalidate>
+      <h3>1. Observation context</h3>
+      <div class="row">
+        <div class="field"><label for="obsDT">Date and time</label><input id="obsDT" type="datetime-local" required></div>
+        <div class="field"><label for="obsType">Observer profile</label><select id="obsType"><option>Community resident</option><option>Fisherfolk</option><option>Bantay Dagat</option><option>Student</option><option>Research team</option><option>Barangay/LGU staff</option><option>Volunteer</option></select></div>
+      </div>
+      <div class="row">
+        <div class="field"><label for="obsSite">Monitoring site</label><select id="obsSite" required></select></div>
+        <div class="field"><label for="conditions">Visibility / weather</label><select id="conditions"><option>Clear / good visibility</option><option>Cloudy / fair visibility</option><option>Rainy / reduced visibility</option><option>Rough sea / difficult observation</option></select></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="method">How you observed</label><select id="method"><option>From shore</option><option>Wading</option><option>Snorkeling</option><option>From boat</option><option>Scuba</option></select></div>
+        <div class="field"><label for="duration">Time spent observing (min)</label><input id="duration" type="number" min="1" max="600" inputmode="numeric" placeholder="e.g. 20"></div>
+        <div class="field"><label for="depth">Approx. depth</label><select id="depth"><option>Exposed / &lt;0.5 m</option><option>0.5–2 m</option><option>2–5 m</option><option>5–10 m</option><option>&gt;10 m</option><option>Unknown</option></select></div>
+      </div>
+      <div class="row">
+        <div class="field"><label for="tide">Tide state</label><select id="tide"><option>Unknown</option><option>Low tide</option><option>Mid / rising</option><option>Mid / falling</option><option>High tide</option></select></div>
+        <div class="field"><label for="waterTemp">Water temperature °C (optional)</label><input id="waterTemp" type="number" step="0.1" min="15" max="40" placeholder="Only if measured"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label for="obsLat">Latitude</label><input id="obsLat" type="number" step="any" min="-90" max="90" placeholder="Optional"></div>
+        <div class="field"><label for="obsLng">Longitude</label><input id="obsLng" type="number" step="any" min="-180" max="180" placeholder="Optional"></div>
+      </div>
+      <div class="actions"><button type="button" class="btn secondary" onclick="useGPS()">Use current GPS</button><span class="tiny muted" id="gpsMeta" aria-live="polite">No GPS captured</span></div>
+
+      <h3 style="margin-top:18px">2. What did you observe?</h3>
+      <div id="typeChecks"></div>
+      <div id="detailPanel" style="margin-top:14px"></div>
+      <div id="escalation" aria-live="polite"></div>
+
+      <h3 style="margin-top:18px">3. Evidence and notes</h3>
+      <div class="row">
+        <div class="field"><label for="obsPhoto">Photo evidence</label><input id="obsPhoto" type="file" accept="image/*" capture="environment"><div class="tiny muted" style="margin-top:4px">Photos are resized on the phone (max 1280 px) so storage doesn't fill up.</div></div>
+        <div class="field"><label for="areaBand">Observed area size</label><select id="areaBand"><option>Very localized (&lt;5 m)</option><option>Small area (5–20 m)</option><option>Moderate area (20–50 m)</option><option>Large area (&gt;50 m)</option><option>Unknown</option></select></div>
+      </div>
+      <div class="field"><label for="obsNotes">Field notes</label><textarea id="obsNotes" placeholder="Describe only what you directly observed: approximate extent, colour, number, location cues, anything unusual."></textarea></div>
+      <div class="row">
+        <div class="field"><label for="severity">Reporter-assessed severity</label><select id="severity"><option>Low</option><option>Moderate</option><option>High</option></select>
+          <div class="rubric"><b>Low</b>: very localized, a few items/individuals, no ongoing harm. <b>Moderate</b>: 5–50 m, or repeated at this site. <b>High</b>: &gt;50 m, any fish kill, ongoing activity, or a safety risk.</div></div>
+        <div class="field"><label for="syncState">Has this been sent / shared yet?</label><select id="syncState"><option value="synced">Yes – shared with the team</option><option value="queued">Not yet – mark for later sharing</option></select></div>
+      </div>
+      <label class="check"><input id="consent" type="checkbox"> <span>I consent to the use of this observation, its location and uploaded media for academic, extension and community monitoring purposes, in line with the Data Privacy Act of 2012 (RA 10173). My display name is stored with the report.</span></label>
+      <div class="actions" style="margin-top:14px"><button class="btn" type="submit">Save Observation</button><button type="button" class="btn secondary" onclick="resetObsForm()">Reset</button></div>
+    </form>
+   </div>
+  </section>
+
+  <!-- LOG -->
+  <section id="observations" class="view">
+   <div class="card">
+    <div class="item-head"><div><h2>Observation Log</h2><p class="small muted">Review, validate, and inspect completeness.</p></div><div class="actions" data-perm="export"><button class="btn secondary" onclick="exportCSV()">CSV</button><button class="btn secondary" onclick="exportGeoJSON()">GeoJSON</button><button class="btn secondary" onclick="exportJSON()">JSON backup</button></div></div>
+    <div class="grid three" style="margin:12px 0">
+      <input id="searchBox" placeholder="Search site, note, category..." aria-label="Search observations" oninput="renderObservations()">
+      <select id="statusFilter" aria-label="Filter by status" onchange="renderObservations()"><option value="">All validation status</option><option>Pending</option><option>Needs Review</option><option>Validated</option><option>Rejected</option></select>
+      <select id="severityFilter" aria-label="Filter by severity" onchange="renderObservations()"><option value="">All severity</option><option>Low</option><option>Moderate</option><option>High</option></select>
+    </div>
+    <div id="obsList" class="list"></div>
+   </div>
+  </section>
+
+  <!-- SITES -->
+  <section id="sites" class="view">
+   <div class="grid two">
+    <div class="card">
+      <h2>Site Registry</h2>
+      <p class="small muted">Permanent site codes make repeat observations comparable over time. The site's coordinates are also its dive entry / surface point.</p>
+      <form id="siteForm" data-perm="sites">
+        <h3 id="siteFormTitle" style="font-size:15px">Add a site</h3>
+        <div class="row"><div class="field"><label for="siteCode">Site code</label><input id="siteCode" placeholder="KAM-05" required></div><div class="field"><label for="siteName">Site name</label><input id="siteName" placeholder="Nearshore Reef" required></div></div>
+        <div class="row"><div class="field"><label for="siteLat">Latitude</label><input id="siteLat" type="number" step="any" min="-90" max="90"></div><div class="field"><label for="siteLng">Longitude</label><input id="siteLng" type="number" step="any" min="-180" max="180"></div></div>
+        <div class="field"><label for="siteDesc">Site description</label><textarea id="siteDesc" placeholder="Access notes, reference landmarks, reef zone, photo direction..."></textarea></div>
+        <div class="actions"><button class="btn" type="submit" id="siteSubmit">Add Site</button><button class="btn secondary" type="button" id="siteCancel" hidden onclick="cancelSiteEdit()">Cancel edit</button></div>
+        <p class="tiny muted">Tip: on the Map page, tap a spot to copy its coordinates here.</p>
+      </form>
+      <div class="notice info" data-noperm="sites">Sites are added by validators or the project admin so that codes stay consistent.</div>
+    </div>
+    <div class="card"><h3>Registered monitoring sites</h3><div id="siteList" class="list"></div></div>
+   </div>
+  </section>
+
+  <!-- MAP -->
+  <section id="mapview" class="view">
+   <div class="grid two">
+    <div class="card">
+      <h2>Observation Map</h2>
+      <p class="small muted">Site pins colored by the highest severity reported there (rejected reports excluded), with coral photos as an extra layer. Switch layers at the top right. Tap the map to read coordinates.</p>
+      <div id="leafletMap" class="mapbox"></div>
+      <div class="legend"><span><i style="background:#c84a46"></i>High</span><span><i style="background:#d99a1e"></i>Moderate</span><span><i style="background:#0b6e75"></i>Low</span><span><i style="background:#9aaeb3"></i>No reports</span><span><i style="background:#6b4fa0"></i>Report with own GPS point</span><span><i style="background:var(--coral)"></i>Coral photo</span></div>
+      <div class="maptools no-print" id="mapLinks"></div>
+    </div>
+    <div class="card">
+      <h2>Attention Sites</h2>
+      <p class="small muted">A site is flagged when, within the last <b id="hsDays">90</b> days, it has 2+ high-severity reports or 2+ reports of the same condition.</p>
+      <label class="check" style="margin-bottom:10px"><input type="checkbox" id="hsIncludePending" onchange="renderMap()"> <span>Also include pending / needs-review reports (watch list)</span></label>
+      <div id="hotspotList" class="list"></div>
+      <h3 style="margin-top:16px">Sites</h3>
+      <div id="siteSummaryMap" class="list"></div>
+    </div>
+   </div>
+  </section>
+
+  <!-- PHOTOS -->
+  <section id="photos" class="view">
+   <div class="grid two">
+    <div class="card">
+      <h2>Fixed-Point Photo Record</h2>
+      <form id="photoForm" data-perm="report">
+        <div class="field"><label for="photoSite">Site</label><select id="photoSite" required></select></div>
+        <div class="field"><label for="photoDate">Photo date</label><input id="photoDate" type="date" required></div>
+        <div class="field"><label for="photoProtocol">Repeat-photo protocol</label><select id="photoProtocol"><option>Same marker and direction</option><option>Same shoreline viewpoint</option><option>Same transect start point</option></select></div>
+        <div class="field"><label for="fpPhoto">Photo</label><input id="fpPhoto" type="file" accept="image/*" capture="environment"></div>
+        <div class="field"><label for="photoNotes">Notes</label><textarea id="photoNotes" placeholder="Sea state, tide, visibility, changes noticed..."></textarea></div>
+        <button class="btn" type="submit">Add Photo Record</button>
+      </form>
+    </div>
+    <div class="card"><h3>Photo history by site</h3><div id="photoHistory" class="list"></div></div>
+   </div>
+  </section>
+
+  <!-- GUIDE -->
+  <section id="training" class="view">
+   <div class="grid two">
+    <div class="card">
+      <h2>Rapid Field Guide</h2>
+      <div class="list">
+        <div class="item"><b>Coral damage</b><div class="small muted">Look for fresh breakage, overturned colonies, loose rubble, recently exposed skeleton or obvious mechanical damage.</div></div>
+        <div class="item"><b>Bleaching</b><div class="small muted">Record pale or white <i>live</i> coral tissue; don't confuse it with old dead coral covered in algae. If you have a CoralWatch Coral Health Chart, match the lightest part of the colony and record its score (1 = white, 6 = dark/healthy).</div></div>
+        <div class="item"><b>Fish kill</b><div class="small muted">Estimate a count band, note species if known, distribution, odour, water colour, and whether fish are dead or distressed. <b>Do not collect or eat dead fish.</b></div></div>
+        <div class="item"><b>Sedimentation</b><div class="small muted">Record unusual turbidity, visible plume, sediment coating on coral, recent rainfall, and the plume's apparent direction.</div></div>
+        <div class="item"><b>Crown-of-thorns starfish</b><div class="small muted">Count or estimate a band. <b>Don't touch them</b>; their spines are venomous and cause painful wounds.</div></div>
+        <div class="item"><b>Post-earthquake changes</b><div class="small muted">Look for reef flats newly exposed at low tide, drying or dead coral tops, cracks or collapsed reef sections, shoreline slumps, landslide sediment entering the water, and quake or tsunami debris. Stay away from unstable banks and follow PHIVOLCS aftershock and tsunami advisories.</div></div>
+        <div class="item"><b>Coral photos underwater</b><div class="small muted">Before the dive, record the boat or entry point with the phone (or the boat GPS). Take one wide and one close photo of each colony, with a scale reference if you have one. Note the depth from your dive computer.</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Good evidence checklist</h2>
+      <div class="list">
+       <div class="item">📍 Capture a location or clearly identify the site.</div>
+       <div class="item">⏱️ Record how long you looked and how (shore, snorkel, boat).</div>
+       <div class="item">📷 Take one wide photo and one close photo when possible.</div>
+       <div class="item">📝 Describe what you saw, not what you assume caused it.</div>
+       <div class="item">🔁 Repeat observations from the same site when monitoring change.</div>
+       <div class="item">⚠️ Escalate urgent incidents through official channels.</div>
+      </div>
+      <h3 style="margin-top:16px">Severity guide</h3>
+      <table><tr><th>Level</th><th>Use when</th></tr>
+       <tr><td>Low</td><td>Very localized (&lt;5 m), a few items or individuals, no sign of ongoing harm.</td></tr>
+       <tr><td>Moderate</td><td>5–50 m affected, or the same condition seen repeatedly at this site.</td></tr>
+       <tr><td>High</td><td>&gt;50 m affected, any fish kill, activity still happening, or a risk to people.</td></tr></table>
+    </div>
+   </div>
+  </section>
+
+  <!-- BRIEF -->
+  <section id="brief" class="view">
+   <div class="card">
+    <div class="item-head"><div><h2>Community Reef Condition & Recommendations Brief</h2><p class="small muted">Generated from validated observations only.</p></div><button class="btn secondary no-print" onclick="window.print()">Print / Save PDF</button></div>
+    <div id="briefContent"></div>
+   </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="settings" class="view">
+   <div class="grid two">
+    <div class="card">
+      <h2>Users</h2>
+      <p class="small muted">Accounts on this device. Deactivated users can't sign in; their records stay.</p>
+      <form id="userForm" class="row" style="align-items:end">
+        <div class="field"><label for="newUserName">Name</label><input id="newUserName" placeholder="Full name" required></div>
+        <div class="field"><label for="newUserRole">Role</label><select id="newUserRole"></select></div>
+        <div><button class="btn" type="submit">Add user</button></div>
+      </form>
+      <div id="userList" style="margin-top:8px"></div>
+      <div class="notice info" style="margin-top:12px"><b>Roles:</b> <i>Community Reporter</i> submits observations. <i>Student Validator</i> reviews them and adds sites. <i>Uploader (Research Team)</i> uploads and maps coral photos. <i>Faculty / Project Admin</i> manages everything. <i>LGU / MPA Contact</i> can view only.</div>
+    </div>
+    <div class="card">
+      <h2>Project Settings</h2>
+      <div class="field"><label for="cfgName">Program name</label><input id="cfgName"></div>
+      <div class="field"><label for="cfgBarangay">Default barangay</label><input id="cfgBarangay"></div>
+      <div class="row"><div class="field"><label for="cfgMunicipality">Municipality</label><input id="cfgMunicipality"></div><div class="field"><label for="cfgProvince">Province</label><input id="cfgProvince"></div></div>
+      <div class="field"><label for="cfgContext">Context line (shown on dashboard)</label><input id="cfgContext"></div>
+      <div class="field"><label for="cfgDays">Attention-site window (days)</label><input id="cfgDays" type="number" min="7" max="730"></div>
+      <div class="field"><label for="cfgContacts">Escalation contacts (one per line)</label><textarea id="cfgContacts"></textarea></div>
+      <button class="btn" onclick="saveSettings()">Save Settings</button>
+    </div>
+    <div class="card">
+      <h2>Data</h2>
+      <p class="small muted">Records live in this browser's IndexedDB. Until there is a shared server, combine phones by exporting a JSON backup on each and importing here. Backups hold coral photo details and locations but not the image files.</p>
+      <div class="actions"><button class="btn secondary" onclick="exportJSON()">Export JSON backup</button><label class="btn secondary" style="margin:0">Import / merge JSON<input type="file" accept="application/json,.json" id="importFile" class="sr-only" onchange="importJSON(this.files[0]);this.value=''"></label></div>
+      <p class="tiny muted" id="storageInfo" style="margin-top:8px"></p>
+    </div>
+    <div class="card">
+      <h2>Replication Wizard</h2>
+      <p class="small muted">For a new barangay: update settings, create new site codes, clear the demo records, and keep the same standard categories and workflow.</p>
+      <div class="actions"><button class="btn warn" onclick="loadDemo()">Replace everything with demo data</button><button class="btn danger" onclick="clearData()">Clear observations and photos</button></div>
+    </div>
+   </div>
+  </section>
+ </main>
+</div>
+</div>
+</div>
+
+<nav class="mobile-nav" id="mobileNav" hidden aria-label="Quick navigation">
+ <button onclick="go('home')">🏠<br>Home</button><button onclick="go('coral')">🪸<br>Coral</button><button data-perm="report" onclick="go('report')">➕<br>Report</button><button onclick="go('mapview')">🗺️<br>Map</button><button onclick="toggleMore()" aria-controls="sidebar" id="moreBtn" aria-expanded="false">☰<br>More</button>
+</nav>
+<div class="toast-wrap" id="toasts" role="status" aria-live="polite"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.js"></script>
+<script>
+/* ======================= Constants ======================= */
+const STORE_KEY='db', CFGKEY='bbCfgV3', USERKEY='bbUserV4';
+const LEGACY_DB='bbRealisticV2', LEGACY_CFG='bbRealisticCfgV2';
+const $=id=>document.getElementById(id);
+const ROLES=['Community Reporter','Student Validator','Uploader (Research Team)','Faculty / Project Admin','LGU / MPA Contact'];
+const PERMS={
+ 'Community Reporter':{report:1},
+ 'Student Validator':{report:1,validate:1,sites:1,export:1},
+ 'Uploader (Research Team)':{report:1,upload:1,export:1},
+ 'Faculty / Project Admin':{report:1,validate:1,sites:1,export:1,upload:1,admin:1},
+ 'LGU / MPA Contact':{}
+};
+const DEFAULT_CFG={name:'Bantay Bahura',barangay:'Kamanga',municipality:'Maasim',province:'Sarangani',
+ context:'after the 8 June 2026 Mw 7.8 offshore Sarangani earthquake',hotspotDays:90,
+ contacts:'Barangay hall – add number\nMENRO / Municipal Environment Office – add number\nBFAR Region XII – add number\nBantay Dagat – add number'};
+const LOC_LABEL={photo:'GPS saved in photo',phone:'Phone GPS',pin:'Map pin',boat:'Dive site surface / boat point'};
+const PLACEHOLDER='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" fill="#dbe9ec"/><text x="60" y="58" font-family="sans-serif" font-size="11" text-anchor="middle" fill="#5d7a81">Image not on</text><text x="60" y="73" font-family="sans-serif" font-size="11" text-anchor="middle" fill="#5d7a81">this device</text></svg>');
+const CATS=[
+ {v:'Coral damage',label:'Coral damage / breakage',fields:[{k:'Damage type',o:['Fresh breakage / fragments','Overturned colony','Loose rubble','Recently exposed white skeleton','Other visible physical damage']}]},
+ {v:'Coral bleaching',label:'Coral bleaching',fields:[{k:'Extent',o:['Scattered pale patches','<10% of observed live coral','10–30% of observed live coral','>30% of observed live coral','Extent uncertain']},{k:'Lightest CoralWatch score',o:['Chart not used','1 – white / very pale','2','3','4','5','6 – dark / healthy']}]},
+ {v:'Fish kill',label:'Fish kill / distressed fish',urgent:true,fields:[{k:'Count band',o:['1–5 fish','6–20 fish','21–50 fish','>50 fish','Distressed but not dead']},{k:'Water signs',o:['None noticed','Unusual colour','Unusual odour','Surface film / scum','Several of these']}]},
+ {v:'Marine debris',label:'Marine debris',fields:[{k:'Debris type',o:['Plastic packaging','Fishing line / net','Metal / glass','Mixed debris','Other']}]},
+ {v:'Sedimentation',label:'Sedimentation / turbid water',fields:[{k:'Observation',o:['Reduced water clarity','Visible sediment plume','Sediment coating on coral','Brown / muddy water','Other']}]},
+ {v:'Crown-of-thorns',label:'Crown-of-thorns starfish',fields:[{k:'Count band',o:['1 individual','2–5 individuals','6–10 individuals','>10 individuals']}]},
+ {v:'Suspected destructive activity',label:'Suspected destructive activity',urgent:true,fields:[{k:'Direct observation',o:['Fresh damage only; cause unknown','Abandoned gear observed','Blast-like sound reported by observer','Unusual activity observed from distance','Other non-accusatory observation']}]},
+ {v:'Other unusual condition',label:'Other unusual reef/fish condition',free:true},
+ {v:'Reef uplift / exposed reef',label:'Reef uplift / newly exposed reef',quake:true,fields:[{k:'What was seen',o:['Reef flat newly exposed at low tide','Coral tops drying or dying','Shoreline or reef appears raised','Uncertain']}]},
+ {v:'Reef or seafloor cracks',label:'Reef or seafloor cracks / collapse',quake:true,fields:[{k:'What was seen',o:['Visible crack or fissure in reef','Collapsed reef section','Slumped sand slope','Other']}]},
+ {v:'Shoreline slump / landslide sediment',label:'Shoreline slump / landslide sediment',quake:true,fields:[{k:'What was seen',o:['Shoreline or bank collapse','Landslide sediment entering water','Sediment covering reef','Other']}]},
+ {v:'Quake / tsunami debris',label:'Quake or tsunami debris in water',quake:true,fields:[{k:'Debris type',o:['Building materials','Vegetation / logs','Boats / fishing gear','Mixed debris']}]}
+];
+const LEGACY_DETAIL={coralDamage:'Coral damage – Damage type',bleaching:'Coral bleaching – Extent',debris:'Marine debris – Debris type',sedimentation:'Sedimentation – Observation',activity:'Suspected destructive activity – Direct observation',other:'Other unusual condition'};
+
+/* ======================= State ======================= */
+let db=null, cfg=null, currentUser=null, gpsAccuracy=null, lmap=null, llayer=null, obsCoralLayer=null;
+let pending=[], pendKey=0, activePending=null, locMode='gps', pinMap=null, pinLayer=null, cDateAuto=true;
+let coralMap=null, coralLayer=null, coralMarkers={}, coralToken=0, editingSiteId=null, modalCleanup=null;
+const thumbCache=new Map();
+
+function safeJSON(s){try{return JSON.parse(s)}catch{return null}}
+function esc(s){return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+function nowLocal(){const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)}
+function todayLocal(){return nowLocal().slice(0,10)}
+function fmtDT(s){const d=new Date(s);return isNaN(d)?esc(s):d.toLocaleString('en-PH',{dateStyle:'medium',timeStyle:'short'})}
+function fmtD(s){const d=new Date(String(s).length===10?s+'T00:00':s);return isNaN(d)?esc(s):d.toLocaleDateString('en-PH',{dateStyle:'medium'})}
+function can(p){return !!(currentUser&&PERMS[currentUser.role]&&PERMS[currentUser.role][p])}
+function sevFinal(o){return o.severityValidated||o.severity}
+function numOrNull(v){return v===''||v==null||isNaN(+v)?null:+v}
+function toast(msg,type=''){const t=document.createElement('div');t.className='toast '+type;t.textContent=msg;$('toasts').appendChild(t);setTimeout(()=>t.remove(),type==='err'?6000:3400)}
+function distKm(a,b,c,d){const R=6371,r=x=>x*Math.PI/180,dl=r(c-a),dn=r(d-b);const h=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function gmapsDir(lat,lng){return `https://www.google.com/maps/dir/?api=1&destination=${(+lat).toFixed(6)},${(+lng).toFixed(6)}`}
+function validLatLng(lat,lng){return lat!=null&&lng!=null&&lat>=-90&&lat<=90&&lng>=-180&&lng<=180}
+function defaultCenter(){const s=db.sites.filter(s=>s.lat!=null&&s.lng!=null);return s.length?[s.reduce((a,x)=>a+ +x.lat,0)/s.length,s.reduce((a,x)=>a+ +x.lng,0)/s.length]:[5.9,125.0]}
+
+/* ======================= Storage (IndexedDB) ======================= */
+const Store={_db:null,
+ async open(){if(!('indexedDB' in window))return;this._db=await new Promise((res,rej)=>{const r=indexedDB.open('bantay-bahura',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})},
+ async get(k){if(!this._db)return safeJSON(localStorage.getItem('bb_'+k));return new Promise((res,rej)=>{const q=this._db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result??null);q.onerror=()=>rej(q.error)})},
+ async set(k,v){if(!this._db){localStorage.setItem('bb_'+k,JSON.stringify(v));return}return new Promise((res,rej)=>{const tx=this._db.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error)})},
+ async del(k){if(!this._db){localStorage.removeItem('bb_'+k);return}return new Promise((res,rej)=>{const tx=this._db.transaction('kv','readwrite');tx.objectStore('kv').delete(k);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)})}
+};
+async function saveDB(){try{await Store.set(STORE_KEY,db);return true}catch(e){console.error(e);toast('Could not save ('+(e&&e.name||'storage error')+'). Export a JSON backup now.','err');return false}}
+function saveCfg(){try{localStorage.setItem(CFGKEY,JSON.stringify(cfg))}catch(e){toast('Could not save settings.','err')}}
+
+/* ======================= Images ======================= */
+async function loadImage(blob){
+ const url=URL.createObjectURL(blob);
+ try{return await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('Image could not be read'));i.src=url})}
+ finally{setTimeout(()=>URL.revokeObjectURL(url),0)}
+}
+function drawScaled(img,max){const s=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c}
+async function compressImage(file,max=1280,q=0.7){if(!file)return '';const img=await loadImage(file);return drawScaled(img,max).toDataURL('image/jpeg',q)}
+async function compressCoral(blob){
+ const img=await loadImage(blob);
+ const toBlob=(c,q)=>new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('Compression failed')),'image/jpeg',q));
+ const full=drawScaled(img,1600),th=drawScaled(img,320);
+ return {full:await toBlob(full,0.78),thumb:await toBlob(th,0.7),w:full.width,h:full.height};
+}
+async function thumbURL(id){
+ if(thumbCache.has(id))return thumbCache.get(id);
+ let u=PLACEHOLDER;try{const b=await Store.get('th:'+id);if(b instanceof Blob)u=URL.createObjectURL(b)}catch{}
+ thumbCache.set(id,u);return u;
+}
+function dropThumb(id){const u=thumbCache.get(id);if(u&&u.startsWith('blob:'))URL.revokeObjectURL(u);thumbCache.delete(id)}
+
+/* EXIF reader: GPS + date taken from JPEG photos */
+async function readExif(file){
+ try{
+  const buf=await file.slice(0,512*1024).arrayBuffer();const v=new DataView(buf);
+  if(v.byteLength<4||v.getUint16(0)!==0xFFD8)return {};
+  let off=2;
+  while(off+10<v.byteLength){
+   const marker=v.getUint16(off);if((marker&0xFF00)!==0xFF00)break;
+   const size=v.getUint16(off+2);
+   if(marker===0xFFE1&&v.getUint32(off+4)===0x45786966)return parseTiff(v,off+10);
+   off+=2+size;
+  }
+ }catch(e){console.warn('EXIF',e)}
+ return {};
+}
+function parseTiff(v,start){
+ const le=v.getUint16(start)===0x4949,u16=o=>v.getUint16(o,le),u32=o=>v.getUint32(o,le);
+ const readIFD=o=>{const n=u16(o),t={};for(let i=0;i<n;i++){const e=o+2+i*12;if(e+12>v.byteLength)break;t[u16(e)]={type:u16(e+2),count:u32(e+4),vo:e+8}}return t};
+ const SZ={1:1,2:1,3:2,4:4,5:8,7:1,9:4,10:8};
+ const val=t=>{const p=(SZ[t.type]||1)*t.count>4?start+u32(t.vo):t.vo;
+  if(t.type===2){let s='';for(let i=0;i<t.count;i++){const c=v.getUint8(p+i);if(!c)break;s+=String.fromCharCode(c)}return s}
+  if(t.type===5||t.type===10){const a=[];for(let i=0;i<t.count;i++){const n=t.type===5?v.getUint32(p+i*8,le):v.getInt32(p+i*8,le),d=t.type===5?v.getUint32(p+i*8+4,le):v.getInt32(p+i*8+4,le);a.push(d?n/d:0)}return a}
+  if(t.type===3)return u16(p);if(t.type===4)return u32(p);return v.getUint8(p)};
+ const out={};
+ try{
+  const ifd0=readIFD(start+u32(start+4));
+  if(ifd0[0x8769]){const ex=readIFD(start+val(ifd0[0x8769]));if(ex[0x9003])out.dateTaken=val(ex[0x9003])}
+  if(!out.dateTaken&&ifd0[0x0132])out.dateTaken=val(ifd0[0x0132]);
+  if(ifd0[0x8825]){const g=readIFD(start+val(ifd0[0x8825]));
+   if(g[2]&&g[4]){const dms=a=>a[0]+(a[1]||0)/60+(a[2]||0)/3600;let lat=dms(val(g[2])),lng=dms(val(g[4]));
+    if(g[1]&&String(val(g[1])).toUpperCase().startsWith('S'))lat=-lat;if(g[3]&&String(val(g[3])).toUpperCase().startsWith('W'))lng=-lng;
+    if(isFinite(lat)&&isFinite(lng)&&!(lat===0&&lng===0)&&validLatLng(lat,lng)){out.lat=lat;out.lng=lng}}
+   if(g[0x1f]){const e=val(g[0x1f]);if(e&&e[0])out.gpsErr=e[0]}}
+ }catch(e){console.warn('EXIF parse',e)}
+ return out;
+}
+function splitExifDate(s){const m=/^(\d{4}):(\d{2}):(\d{2})[ T](\d{2}):(\d{2})/.exec(s||'');return m?{date:`${m[1]}-${m[2]}-${m[3]}`,time:`${m[4]}:${m[5]}`}:null}
+
+/* ======================= Maps ======================= */
+function makeMap(el){
+ const m=L.map(el,{scrollWheelZoom:false,maxZoom:20});
+ const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:17,attribution:'Imagery &copy; Esri, Maxar, Earthstar Geographics'});
+ const labels=L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png',{maxZoom:20,maxNativeZoom:19,subdomains:'abcd',zIndex:5,attribution:'&copy; OpenStreetMap contributors &copy; CARTO'});
+ const streets=L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:20,maxNativeZoom:19,subdomains:'abcd',attribution:'&copy; OpenStreetMap contributors &copy; CARTO'});
+ const satGroup=L.layerGroup([sat,labels]);
+ const bases={'Satellite (reef view)':satGroup,'Street map':streets};
+ // OSM's volunteer tile servers block pages opened as local files, so only offer them on a website.
+ if(location.protocol.startsWith('http'))bases['OpenStreetMap standard']=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'});
+ satGroup.addTo(m);
+ const ctl=L.control.layers(bases,null,{position:'topright'}).addTo(m);
+ L.control.scale({imperial:false}).addTo(m);
+ let errs=0;sat.on('tileerror',()=>{if(++errs===6&&m.hasLayer(satGroup)){m.removeLayer(satGroup);streets.addTo(m);toast('Satellite imagery unavailable; switched to the street map.')}});
+ return {m,ctl};
+}
+function mapFallback(el){el.innerHTML='<div class="mapfallback">The map could not load (no internet?).<br>Photos and coordinates are still listed below.</div>'}
+function photoIcon(url,active){return L.divIcon({className:'photo-pin'+(active?' active':''),html:`<img src="${esc(url)}" alt="">`,iconSize:[40,40],iconAnchor:[20,20],popupAnchor:[0,-18]})}
+function coralPopup(c,thumb){
+ const s=siteById(c.siteId);
+ return `<div style="width:220px"><img src="${esc(thumb)}" alt="Coral photo" style="width:100%;height:140px;object-fit:cover;border-radius:8px;cursor:pointer" onclick="openPhoto(${c.id})">
+ <div style="margin-top:6px"><b>${esc(s.code)} • ${esc(s.name)}</b><br>${fmtD(c.date)}${c.timeTaken?' '+esc(c.timeTaken):''} • ${c.depth!=null?esc(c.depth)+' m':'depth not set'}<br><span class="sitecode">${(+c.lat).toFixed(6)}, ${(+c.lng).toFixed(6)}</span>${c.notes?'<br>'+esc(c.notes):''}</div>
+ <div class="actions" style="margin-top:8px"><button class="btn secondary" style="padding:6px 8px" onclick="openPhoto(${c.id})">View photo</button><a class="btn" style="padding:6px 8px;color:#fff" href="${gmapsDir(c.lat,c.lng)}" target="_blank" rel="noopener">Open in Google Maps</a></div></div>`;
+}
+
+/* ======================= Demo data & migration ======================= */
+function defaultUsers(){return [
+ {id:1,name:'Project Admin',role:'Faculty / Project Admin',active:true},
+ {id:2,name:'Research Diver',role:'Uploader (Research Team)',active:true},
+ {id:3,name:'Student Validator',role:'Student Validator',active:true},
+ {id:4,name:'Community Reporter',role:'Community Reporter',active:true},
+ {id:5,name:'LGU / MPA Contact',role:'LGU / MPA Contact',active:true}]}
+function demoDB(){
+ const h=(at,by,role,from,to,note,severity)=>({at,by,role,from,to,note,severity});
+ return {
+ sites:[
+  {id:1,code:'KAM-01',name:'Nearshore Reef',lat:5.9402,lng:125.0512,desc:'Shallow nearshore reef; easy access; repeat-photo marker from shoreline.'},
+  {id:2,code:'KAM-02',name:'Outer Reef Edge',lat:5.9420,lng:125.0538,desc:'Outer reef edge; boat access; stronger current.'},
+  {id:3,code:'KAM-03',name:'Reef-Sand Interface',lat:5.9388,lng:125.0489,desc:'Transition zone near sandy bottom; useful for sediment observations.'},
+  {id:4,code:'KAM-04',name:'Community Fishing Ground',lat:5.9379,lng:125.0476,desc:'Commonly observed fishing area; use non-accusatory reporting.'}
+ ],
+ observations:[
+  {id:1001,dt:'2026-10-01T08:20',observer:'Student',siteId:1,conditions:'Clear / good visibility',method:'Snorkeling',duration:30,depth:'0.5–2 m',tide:'Low tide',waterTemp:29.5,lat:5.9402,lng:125.0512,gpsAccuracy:8,types:['Coral damage','Marine debris'],details:{'Coral damage – Damage type':'Fresh breakage / fragments','Marine debris – Debris type':'Fishing line / net'},area:'Small area (5–20 m)',severity:'Moderate',severityValidated:'Moderate',notes:'Broken branching coral fragments observed near shallow reef flat. Monofilament line entangled nearby.',status:'Validated',validatorNote:'Photo and site position consistent with field visit.',reviewedBy:'Student Validator',reviewedAt:'2026-10-01T14:00:00.000Z',quality:92,sync:'synced',createdBy:'Argie C. Mediavilla',photo:'',history:[h('2026-10-01T14:00:00.000Z','Student Validator','Student Validator','Pending','Validated','Photo and site position consistent with field visit.','Moderate')]},
+  {id:1002,dt:'2026-10-01T10:10',observer:'Fisherfolk',siteId:2,conditions:'Clear / good visibility',method:'From boat',duration:15,depth:'5–10 m',tide:'Mid / rising',waterTemp:null,lat:5.9420,lng:125.0538,gpsAccuracy:14,types:['Other unusual condition'],details:{'Other unusual condition':'Fish activity appeared lower than usual according to observer'},area:'Moderate area (20–50 m)',severity:'Low',severityValidated:null,notes:'No dead fish observed. Water clear. Needs repeat observation before interpretation.',status:'Needs Review',validatorNote:'Subjective comparison; retain as anecdotal observation only.',reviewedBy:'Student Validator',reviewedAt:'2026-10-01T15:00:00.000Z',quality:78,sync:'synced',createdBy:'Community Reporter',photo:'',history:[h('2026-10-01T15:00:00.000Z','Student Validator','Student Validator','Pending','Needs Review','Subjective comparison; retain as anecdotal observation only.','Low')]},
+  {id:1003,dt:'2026-10-02T07:30',observer:'Volunteer',siteId:3,conditions:'Rainy / reduced visibility',method:'From shore',duration:20,depth:'Unknown',tide:'High tide',waterTemp:null,lat:5.9388,lng:125.0489,gpsAccuracy:11,types:['Sedimentation','Shoreline slump / landslide sediment'],details:{'Sedimentation – Observation':'Visible sediment plume','Shoreline slump / landslide sediment – What was seen':'Landslide sediment entering water'},area:'Large area (>50 m)',severity:'High',severityValidated:'High',notes:'Turbid plume after heavy rainfall; slumped bank upslope of the site still releasing sediment. Direction appeared seaward. No fish kill seen.',status:'Validated',validatorNote:'Repeat observation requested after 24–48 h.',reviewedBy:'Project Admin',reviewedAt:'2026-10-02T12:00:00.000Z',quality:88,sync:'synced',createdBy:'Volunteer',photo:'',history:[h('2026-10-02T12:00:00.000Z','Project Admin','Faculty / Project Admin','Pending','Validated','Repeat observation requested after 24–48 h.','High')]},
+  {id:1004,dt:'2026-10-02T09:15',observer:'Student',siteId:1,conditions:'Cloudy / fair visibility',method:'Wading',duration:25,depth:'0.5–2 m',tide:'Low tide',waterTemp:null,lat:5.9402,lng:125.0512,gpsAccuracy:7,types:['Marine debris'],details:{'Marine debris – Debris type':'Mixed debris'},area:'Very localized (<5 m)',severity:'Low',severityValidated:'Low',notes:'Several plastic sachets and fishing line near same shallow area.',status:'Validated',validatorNote:'Consistent with previous site report.',reviewedBy:'Project Admin',reviewedAt:'2026-10-02T13:00:00.000Z',quality:90,sync:'synced',createdBy:'Student Volunteer',photo:'',history:[h('2026-10-02T13:00:00.000Z','Project Admin','Faculty / Project Admin','Pending','Validated','Consistent with previous site report.','Low')]},
+  {id:1005,dt:'2026-10-03T08:05',observer:'Student',siteId:1,conditions:'Clear / good visibility',method:'Snorkeling',duration:40,depth:'0.5–2 m',tide:'Mid / falling',waterTemp:30.1,lat:5.9402,lng:125.0512,gpsAccuracy:6,types:['Coral bleaching'],details:{'Coral bleaching – Extent':'<10% of observed live coral','Coral bleaching – Lightest CoralWatch score':'2'},area:'Small area (5–20 m)',severity:'Low',severityValidated:null,notes:'Pale patches noted on several colonies. Not fully white. Requires repeat check.',status:'Pending',validatorNote:'',quality:86,sync:'queued',createdBy:'Community Reporter',photo:'',history:[]},
+  {id:1006,dt:'2026-10-03T09:40',observer:'Bantay Dagat',siteId:4,conditions:'Clear / good visibility',method:'From boat',duration:15,depth:'2–5 m',tide:'Unknown',waterTemp:null,lat:5.9379,lng:125.0476,gpsAccuracy:18,types:['Suspected destructive activity','Reef or seafloor cracks'],details:{'Suspected destructive activity – Direct observation':'Abandoned gear observed','Reef or seafloor cracks – What was seen':'Collapsed reef section'},area:'Very localized (<5 m)',severity:'Moderate',severityValidated:null,notes:'Fresh breakage and abandoned line next to a collapsed reef section. Cause not confirmed; could be earthquake-related. No individual identified.',status:'Needs Review',validatorNote:'Keep wording observational; do not infer cause.',reviewedBy:'Student Validator',reviewedAt:'2026-10-03T15:00:00.000Z',quality:82,sync:'synced',createdBy:'Community Reporter',photo:'',history:[h('2026-10-03T15:00:00.000Z','Student Validator','Student Validator','Pending','Needs Review','Keep wording observational; do not infer cause.','Moderate')]}
+ ],
+ photos:[
+  {id:501,siteId:1,date:'2026-10-01',protocol:'Same marker and direction',notes:'Baseline after student field survey.',photo:''},
+  {id:502,siteId:1,date:'2026-10-03',protocol:'Same marker and direction',notes:'Repeat image after debris removal observation.',photo:''}
+ ],
+ coral:[]};
+}
+const DEMO_CORAL=[
+ {site:1,dLat:.0004,dLng:.0007,date:'2026-10-01',time:'08:35',depth:3,src:'boat',notes:'Branching coral with fresh breakage at the reef-flat edge.',hue:18},
+ {site:1,dLat:.0008,dLng:.0003,date:'2026-10-03',time:'08:20',depth:2.5,src:'pin',notes:'Pale patches on massive coral; repeat check requested.',hue:42},
+ {site:2,dLat:.0003,dLng:.0010,date:'2026-10-05',time:'09:10',depth:8,src:'boat',notes:'Healthy table coral on the outer reef edge.',hue:8},
+ {site:2,dLat:.0010,dLng:.0005,date:'2026-10-05',time:'09:25',depth:12,src:'boat',notes:'Collapsed reef section with loose rubble; cause not confirmed.',hue:330},
+ {site:3,dLat:.0005,dLng:-.0004,date:'2026-10-02',time:'07:45',depth:4,src:'photo',notes:'Sediment film on coral after rainfall.',hue:48},
+ {site:4,dLat:-.0004,dLng:.0006,date:'2026-10-03',time:'09:50',depth:5,src:'pin',notes:'Soft coral patch; abandoned line nearby.',hue:300}];
+async function demoImage(label,hue){
+ const c=document.createElement('canvas');c.width=1200;c.height=900;const g=c.getContext('2d');
+ const grd=g.createLinearGradient(0,0,0,900);grd.addColorStop(0,'hsl(195,70%,42%)');grd.addColorStop(1,'hsl(208,75%,16%)');g.fillStyle=grd;g.fillRect(0,0,1200,900);
+ let seed=hue*97+13;const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
+ for(let i=0;i<55;i++){g.fillStyle=`hsla(${hue+rnd()*40-20},72%,${42+rnd()*28}%,.85)`;g.beginPath();g.ellipse(rnd()*1200,430+rnd()*470,30+rnd()*110,20+rnd()*70,rnd()*3,0,Math.PI*2);g.fill()}
+ g.fillStyle='rgba(255,255,255,.92)';g.font='bold 56px system-ui,sans-serif';g.fillText('DEMO PHOTO',40,90);g.font='34px system-ui,sans-serif';g.fillText(label,40,140);
+ return await new Promise(r=>c.toBlob(r,'image/jpeg',.85));
+}
+async function seedDemoCoral(){
+ if(!Store._db)return;
+ let id=Date.now();
+ for(const d of DEMO_CORAL){
+  const s=db.sites.find(x=>x.id===d.site);if(!s||s.lat==null)continue;
+  try{const raw=await demoImage(`${s.code} • ${d.depth} m`,d.hue);const {full,thumb,w,h}=await compressCoral(raw);
+   await Store.set('img:'+id,full);await Store.set('th:'+id,thumb);
+   db.coral.push({id,siteId:s.id,date:d.date,timeTaken:d.time,depth:d.depth,notes:d.notes,lat:+(s.lat+d.dLat).toFixed(6),lng:+(s.lng+d.dLng).toFixed(6),locSource:d.src,gpsAccuracy:null,fileName:'demo_'+id+'.jpg',width:w,height:h,bytes:full.size,uploadedBy:'Research Diver',uploadedAt:new Date().toISOString(),demo:true});
+   id++;
+  }catch(e){console.warn('demo coral',e)}
+ }
+}
+function normalizeDB(d){
+ d.sites=Array.isArray(d.sites)?d.sites:[];d.observations=Array.isArray(d.observations)?d.observations:[];d.photos=Array.isArray(d.photos)?d.photos:[];
+ d.coral=Array.isArray(d.coral)?d.coral:[];
+ d.users=Array.isArray(d.users)&&d.users.length?d.users:defaultUsers();
+ if(!d.users.some(u=>u.active&&u.role==='Faculty / Project Admin'))d.users.push({id:Date.now(),name:'Project Admin',role:'Faculty / Project Admin',active:true});
+ d.observations.forEach(o=>{
+  o.types=Array.isArray(o.types)?o.types:[];o.history=Array.isArray(o.history)?o.history:[];
+  const nd={};Object.entries(o.details||{}).forEach(([k,v])=>{
+   if(LEGACY_DETAIL[k]){nd[LEGACY_DETAIL[k]]=v;return}
+   const cat=CATS.find(c=>c.v===k);
+   if(cat&&cat.fields)nd[cat.v+' – '+cat.fields[0].k]=v;else nd[k]=v;
+  });o.details=nd;
+  if(o.severityValidated===undefined)o.severityValidated=o.status==='Validated'?o.severity:null;
+ });
+ return d;
+}
+
+/* ======================= Accounts ======================= */
+function renderLogin(){
+ const act=db.users.filter(u=>u.active);
+ $('loginUser').innerHTML=ROLES.map(r=>{const us=act.filter(u=>u.role===r);return us.length?`<optgroup label="${esc(r)}">${us.map(u=>`<option value="${u.id}">${esc(u.name)}</option>`).join('')}</optgroup>`:''}).join('');
+}
+function login(){const u=db.users.find(x=>String(x.id)===$('loginUser').value&&x.active);if(!u){toast('Choose an account.','err');return}currentUser={id:u.id,name:u.name,role:u.role};sessionStorage.setItem(USERKEY,JSON.stringify({id:u.id}));showApp()}
+function logout(){sessionStorage.removeItem(USERKEY);currentUser=null;clearPending();showLogin()}
+function showLogin(){renderLogin();$('loginView').hidden=false;$('appView').hidden=true;$('userChip').hidden=true;$('mobileNav').hidden=true}
+function applyPerms(){
+ document.querySelectorAll('[data-perm]').forEach(e=>e.hidden=!can(e.dataset.perm));
+ document.querySelectorAll('[data-noperm]').forEach(e=>e.hidden=can(e.dataset.noperm));
+}
+function showApp(){
+ $('loginView').hidden=true;$('appView').hidden=false;$('userChip').hidden=false;$('mobileNav').hidden=false;
+ $('userRoleText').textContent=currentUser.name+' • '+currentUser.role;
+ applyPerms();refreshAll();go('home');
+}
+async function addUser(e){
+ e.preventDefault();if(!can('admin'))return;
+ const name=$('newUserName').value.trim(),role=$('newUserRole').value;
+ if(!name){toast('Enter a name.','err');return}
+ if(db.users.some(u=>u.name.toLowerCase()===name.toLowerCase())){toast('A user with that name already exists.','err');return}
+ db.users.push({id:Date.now(),name,role,active:true});
+ if(!await saveDB()){db.users.pop();return}
+ e.target.reset();renderUsers();toast('User '+name+' added.','ok');
+}
+async function updateUser(id,field,value){
+ if(!can('admin'))return;const u=db.users.find(x=>x.id===id);if(!u)return;
+ if(id===currentUser.id&&(field==='active'&&!value||field==='role'&&value!=='Faculty / Project Admin')){toast('You cannot remove your own admin access.','err');renderUsers();return}
+ const prev=u[field];u[field]=value;
+ if(!await saveDB()){u[field]=prev}renderUsers();
+}
+async function deleteUser(id){
+ if(!can('admin'))return;if(id===currentUser.id){toast('You cannot delete your own account.','err');return}
+ const u=db.users.find(x=>x.id===id);if(!u||!confirm(`Delete the account "${u.name}"? Their records stay. To keep the account but block sign-in, untick "Active" instead.`))return;
+ const prev=db.users;db.users=db.users.filter(x=>x.id!==id);if(!await saveDB())db.users=prev;renderUsers();
+}
+function renderUsers(){
+ $('newUserRole').innerHTML=ROLES.map(r=>`<option>${esc(r)}</option>`).join('');
+ $('userList').innerHTML=`<table><tr><th>Name</th><th>Role</th><th>Active</th><th></th></tr>${db.users.map(u=>`<tr><td>${esc(u.name)}${u.id===currentUser.id?' <span class="tiny muted">(you)</span>':''}</td><td><select aria-label="Role for ${esc(u.name)}" onchange="updateUser(${u.id},'role',this.value)">${ROLES.map(r=>`<option ${u.role===r?'selected':''}>${esc(r)}</option>`).join('')}</select></td><td><input type="checkbox" aria-label="Active" style="width:auto" ${u.active?'checked':''} onchange="updateUser(${u.id},'active',this.checked)"></td><td><button class="btn secondary" style="padding:6px 8px" onclick="deleteUser(${u.id})" aria-label="Delete ${esc(u.name)}">Delete</button></td></tr>`).join('')}</table>`;
+}
+
+/* ======================= Navigation ======================= */
+function go(v){
+ if(v==='settings'&&!can('admin')){toast('Settings are for the project admin.','err');return}
+ if(v==='report'&&!can('report')){toast('Your account can view only.','err');return}
+ document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));$(v).classList.add('active');
+ document.querySelectorAll('.navbtn').forEach(x=>x.classList.toggle('active',x.dataset.view===v));
+ $('sidebar').classList.remove('open');$('moreBtn').setAttribute('aria-expanded','false');
+ window.scrollTo(0,0);
+ if(v==='mapview')renderMap();if(v==='brief')renderBrief();if(v==='observations')renderObservations();
+ if(v==='settings'){renderUsers();renderStorageInfo()}
+ if(v==='coral'){if(locMode==='pin'&&pending.length)initPinMap();return renderCoral()}
+}
+function toggleMore(){const open=$('sidebar').classList.toggle('open');$('moreBtn').setAttribute('aria-expanded',open)}
+
+/* ======================= Coral photo upload ======================= */
+async function addPendingFiles(files){
+ if(!can('upload'))return;
+ if(!Store._db){toast('This browser cannot store photos (IndexedDB unavailable).','err');return}
+ const list=[...(files||[])].filter(f=>f.type.startsWith('image/')||/\.(jpe?g|png|webp|heic|heif)$/i.test(f.name));
+ if(!list.length)return;
+ for(const f of list){
+  const exif=/jpe?g$/i.test(f.type)||/\.jpe?g$/i.test(f.name)?await readExif(f):{};
+  const p={key:++pendKey,file:f,thumbUrl:URL.createObjectURL(f),exif,lat:null,lng:null,src:null,acc:null,depth:''};
+  if(exif.lat!=null){p.lat=exif.lat;p.lng=exif.lng;p.src='photo';p.acc=exif.gpsErr?Math.round(exif.gpsErr):null}
+  pending.push(p);
+ }
+ if(cDateAuto||!$('cDate').value){const d=pending.map(p=>splitExifDate(p.exif.dateTaken)).find(Boolean);$('cDate').value=d?d.date:todayLocal()}
+ if(!$('cSite').value&&db.sites.length)$('cSite').value=db.sites[0].id;
+ activePending=(pending.find(p=>p.lat==null)||pending[0]).key;
+ $('uploadSteps').hidden=false;renderPending();
+ if(locMode==='pin')initPinMap();
+ const withGps=pending.filter(p=>p.src==='photo').length;
+ toast(`${list.length} photo(s) added. ${withGps} of ${pending.length} have GPS in the photo.`);
+}
+function renderPending(){
+ const located=pending.filter(p=>p.lat!=null).length;
+ $('pendingCount').textContent=pending.length?`${pending.length} photo(s) selected • ${located} with a location${located<pending.length?' • '+(pending.length-located)+' still need one':''}`:'No photos selected yet.';
+ $('pendingList').innerHTML=pending.map(p=>{
+  const dt=splitExifDate(p.exif.dateTaken);
+  return `<div class="uprow ${p.key===activePending?'active':''}" role="button" tabindex="0" aria-pressed="${p.key===activePending}" onclick="selectPending(${p.key})" onkeydown="if(event.key==='Enter')selectPending(${p.key})">
+   <img src="${esc(p.thumbUrl)}" alt="" onerror="this.src='${PLACEHOLDER}'">
+   <div style="min-width:0"><div class="small" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${esc(p.file.name)}</b></div>
+    <div class="tiny muted">${p.exif.lat!=null?'📷 GPS in photo':'No GPS in photo'}${dt?' • taken '+esc(dt.date+' '+dt.time):''}</div>
+    <div class="tiny">${p.lat!=null?`📍 ${p.lat.toFixed(6)}, ${p.lng.toFixed(6)} • ${esc(LOC_LABEL[p.src])}${p.acc?' ±'+p.acc+' m':''}`:'<span style="color:var(--danger);font-weight:700">⚠️ No location yet</span>'}</div></div>
+   <input type="number" step="0.1" min="0" max="100" inputmode="decimal" placeholder="Depth m" aria-label="Depth in metres for ${esc(p.file.name)}" value="${esc(p.depth)}" onclick="event.stopPropagation()" onkeydown="event.stopPropagation()" oninput="setPendingDepth(${p.key},this.value)">
+   <button type="button" class="btn secondary" style="padding:6px" aria-label="Remove ${esc(p.file.name)}" onclick="event.stopPropagation();removePending(${p.key})">✕</button></div>`}).join('');
+ renderPinMarkers(false);
+}
+function selectPending(key){activePending=key;renderPending();const p=pending.find(x=>x.key===key);if(pinMap&&p&&p.lat!=null&&locMode==='pin')pinMap.panTo([p.lat,p.lng])}
+function setPendingDepth(key,v){const p=pending.find(x=>x.key===key);if(p)p.depth=v}
+function removePending(key){const p=pending.find(x=>x.key===key);if(p)URL.revokeObjectURL(p.thumbUrl);pending=pending.filter(x=>x.key!==key);if(activePending===key)activePending=pending[0]?.key??null;if(!pending.length)clearPending();else renderPending()}
+function clearPending(){pending.forEach(p=>URL.revokeObjectURL(p.thumbUrl));pending=[];activePending=null;cDateAuto=true;if($('uploadSteps')){$('uploadSteps').hidden=true;$('cNotes').value='';$('cDepth').value='';$('saveProgress').textContent='';renderPending()}}
+function setPendingLoc(p,lat,lng,src,acc){p.lat=+(+lat).toFixed(7);p.lng=+(+lng).toFixed(7);p.src=src;p.acc=acc;renderPending()}
+function advanceActive(){const next=pending.find(p=>p.lat==null);if(next){activePending=next.key;renderPending()}else toast('All photos have a location.','ok')}
+function setLocMode(mode){
+ locMode=mode;document.querySelectorAll('#locModes button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+ $('locGps').hidden=mode!=='gps';$('locPin').hidden=mode!=='pin';$('locBoat').hidden=mode!=='boat';
+ if(mode==='pin')initPinMap();if(mode==='boat')fillBoatFromSite(false);
+}
+function initPinMap(){
+ if(!window.L){mapFallback($('pinMap'));return}
+ if(!pinMap){
+  $('pinMap').innerHTML='';const r=makeMap($('pinMap'));pinMap=r.m;pinLayer=L.layerGroup().addTo(pinMap);
+  const s=siteById(+$('cSite').value);pinMap.setView(s.lat!=null?[s.lat,s.lng]:defaultCenter(),17);
+  pinMap.on('click',e=>{const p=pending.find(x=>x.key===activePending);if(!p){toast('Select a photo in the list first.','err');return}setPendingLoc(p,e.latlng.lat,e.latlng.lng,'pin',null);advanceActive()});
+ }
+ setTimeout(()=>{pinMap.invalidateSize();renderPinMarkers(true)},80);
+}
+function renderPinMarkers(fit){
+ if(!pinMap||!pinLayer)return;pinLayer.clearLayers();const pts=[];
+ pending.forEach(p=>{if(p.lat==null)return;
+  const mk=L.marker([p.lat,p.lng],{draggable:true,icon:photoIcon(p.thumbUrl,p.key===activePending),zIndexOffset:p.key===activePending?1000:0,title:p.file.name}).addTo(pinLayer);
+  mk.on('dragend',()=>{const ll=mk.getLatLng();activePending=p.key;setPendingLoc(p,ll.lat,ll.lng,'pin',null)});
+  mk.on('click',()=>selectPending(p.key));pts.push([p.lat,p.lng])});
+ if(fit&&pts.length)pinMap.fitBounds(pts,{padding:[40,40],maxZoom:18});
+}
+function getPhoneGPS(){return new Promise((res,rej)=>{if(!navigator.geolocation)return rej(new Error('unavailable'));navigator.geolocation.getCurrentPosition(p=>res({lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy)}),rej,{enableHighAccuracy:true,timeout:20000,maximumAge:0})})}
+async function applyPhoneGPS(){
+ if(!pending.some(p=>p.lat==null)){toast('All photos already have a location.');return}
+ toast('Getting phone GPS…');
+ try{const g=await getPhoneGPS();let n=0;pending.forEach(p=>{if(p.lat==null){p.lat=+g.lat.toFixed(7);p.lng=+g.lng.toFixed(7);p.src='phone';p.acc=g.acc;n++}});renderPending();toast(`Phone GPS (±${g.acc} m) applied to ${n} photo(s).`,'ok')}
+ catch{toast('Could not get phone GPS. Check that location is on and allowed for this site.','err')}
+}
+function fillBoatFromSite(force){const s=siteById(+$('cSite').value);if(s.lat!=null&&(force||!$('boatLat').value)){$('boatLat').value=s.lat;$('boatLng').value=s.lng;$('boatLat').dataset.acc=''}else if(force)toast('This site has no registered coordinates.','err')}
+async function boatFromPhone(){toast('Getting phone GPS…');try{const g=await getPhoneGPS();$('boatLat').value=g.lat.toFixed(6);$('boatLng').value=g.lng.toFixed(6);$('boatLat').dataset.acc=g.acc;toast(`Boat point set (±${g.acc} m).`,'ok')}catch{toast('Could not get phone GPS.','err')}}
+function applyBoat(all){
+ const lat=numOrNull($('boatLat').value),lng=numOrNull($('boatLng').value);
+ if(!validLatLng(lat,lng)){toast('Enter a valid surface / boat latitude and longitude.','err');return}
+ const acc=+$('boatLat').dataset.acc||null;let n=0;
+ pending.forEach(p=>{if(all||p.lat==null){p.lat=lat;p.lng=lng;p.src='boat';p.acc=acc;n++}});
+ renderPending();toast(n?`Boat point applied to ${n} photo(s).`:'All photos already have a location.',n?'ok':'');
+}
+async function saveCoralBatch(){
+ if(!can('upload')||!pending.length)return;
+ const siteId=+$('cSite').value,date=$('cDate').value;
+ if(!siteId){toast('Choose a site.','err');return}
+ if(!date){toast('Enter the date.','err');return}
+ const missing=pending.filter(p=>p.lat==null);
+ if(missing.length){toast(`${missing.length} photo(s) still need a location.`,'err');activePending=missing[0].key;renderPending();return}
+ const items=[];
+ for(const p of pending){const raw=p.depth!==''?p.depth:$('cDepth').value;const depth=raw===''?null:+raw;
+  if(depth!=null&&(isNaN(depth)||depth<0||depth>100)){toast(`Depth for ${p.file.name} must be 0–100 m.`,'err');return}items.push({p,depth})}
+ const btn=$('saveCoralBtn');btn.disabled=true;const created=[];
+ try{
+  let id=Date.now();
+  for(let i=0;i<items.length;i++){
+   const {p,depth}=items[i];$('saveProgress').textContent=`Compressing and saving ${i+1} of ${items.length}…`;
+   while(db.coral.some(c=>c.id===id)||created.includes(id))id++;
+   let comp;try{comp=await compressCoral(p.file)}catch(e){toast(`${p.file.name} could not be read (unsupported format?). Skipped.`,'err');continue}
+   await Store.set('img:'+id,comp.full);await Store.set('th:'+id,comp.thumb);created.push(id);
+   const dt=splitExifDate(p.exif.dateTaken);
+   db.coral.push({id,siteId,date,timeTaken:dt&&dt.date===date?dt.time:'',depth,notes:$('cNotes').value.trim(),lat:p.lat,lng:p.lng,locSource:p.src,gpsAccuracy:p.acc,
+    fileName:p.file.name,width:comp.w,height:comp.h,bytes:comp.full.size,uploadedBy:currentUser.name,uploadedAt:new Date().toISOString()});
+   id++;
+  }
+  if(!created.length){$('saveProgress').textContent='';return}
+  if(!await saveDB())throw new Error('save failed');
+  const n=created.length;clearPending();clearCoralFilters(false);refreshAll();
+  toast(`${n} coral photo(s) saved and mapped.`,'ok');
+  await renderCoral();if(coralMap)coralMap.fitBounds(db.coral.filter(c=>created.includes(c.id)).map(c=>[c.lat,c.lng]),{padding:[60,60],maxZoom:18});
+  $('coralMap').scrollIntoView({behavior:'smooth',block:'center'});
+ }catch(e){
+  console.error(e);db.coral=db.coral.filter(c=>!created.includes(c.id));
+  for(const id of created){await Store.del('img:'+id).catch(()=>{});await Store.del('th:'+id).catch(()=>{})}
+  $('saveProgress').textContent='';toast('Saving failed; nothing was saved. Free up storage and try again.','err');
+ }finally{btn.disabled=false}
+}
+
+/* ======================= Coral map, gallery, viewer ======================= */
+function coralFiltered(){
+ const site=$('fSite').value,from=$('fFrom').value,to=$('fTo').value,dmin=numOrNull($('fDmin').value),dmax=numOrNull($('fDmax').value);
+ return db.coral.filter(c=>(!site||String(c.siteId)===site)&&(!from||c.date>=from)&&(!to||c.date<=to)&&(dmin==null||(c.depth!=null&&c.depth>=dmin))&&(dmax==null||(c.depth!=null&&c.depth<=dmax)))
+  .sort((a,b)=>(b.date+(b.timeTaken||'')).localeCompare(a.date+(a.timeTaken||''))||b.id-a.id);
+}
+function clearCoralFilters(render){['fFrom','fTo','fDmin','fDmax'].forEach(id=>$(id).value='');$('fSite').value='';if(render)renderCoral()}
+async function renderCoral(){
+ const list=coralFiltered(),token=++coralToken;
+ $('coralCount').textContent=`${list.length} of ${db.coral.length} photo(s) shown`;
+ const thumbs=await Promise.all(list.map(c=>thumbURL(c.id)));
+ if(token!==coralToken)return;
+ $('gallery').innerHTML=list.length?list.map((c,i)=>{const s=siteById(c.siteId);return `<button type="button" class="gcard" onclick="openPhoto(${c.id})"><img src="${esc(thumbs[i])}" alt="Coral photo ${esc(s.code)} ${esc(c.date)}" loading="lazy"><div class="meta"><b>${esc(s.code)}</b> • ${fmtD(c.date)}<br>${c.depth!=null?esc(c.depth)+' m':'depth not set'}${c.demo?' • demo':''}</div></button>`}).join(''):'<div class="muted">No coral photos match these filters.</div>';
+ if(!$('coral').classList.contains('active'))return;
+ if(!window.L){mapFallback($('coralMap'));return}
+ if(!coralMap){
+  $('coralMap').innerHTML='';const r=makeMap($('coralMap'));coralMap=r.m;
+  coralLayer=L.markerClusterGroup?L.markerClusterGroup({maxClusterRadius:40,spiderfyOnMaxZoom:true,showCoverageOnHover:false}):L.layerGroup();
+  coralLayer.addTo(coralMap);r.ctl.addOverlay(coralLayer,'Coral photos');
+  const sites=L.layerGroup(db.sites.filter(s=>s.lat!=null).map(s=>L.circleMarker([s.lat,s.lng],{radius:6,color:'#fff',weight:2,fillColor:'#0b6e75',fillOpacity:.9}).bindTooltip(`${s.code} • ${s.name}`)));
+  sites.addTo(coralMap);r.ctl.addOverlay(sites,'Site points');
+  coralMap.setView(defaultCenter(),15);
+ }
+ coralLayer.clearLayers();coralMarkers={};
+ const ms=list.map((c,i)=>{const m=L.marker([c.lat,c.lng],{icon:photoIcon(thumbs[i]),title:`${siteById(c.siteId).code} ${c.date}`,alt:'Coral photo'}).bindPopup(()=>coralPopup(c,thumbs[i]),{maxWidth:260});coralMarkers[c.id]=m;return m});
+ if(coralLayer.addLayers)coralLayer.addLayers(ms);else ms.forEach(m=>coralLayer.addLayer(m));
+ if(list.length)coralMap.fitBounds(list.map(c=>[c.lat,c.lng]),{padding:[50,50],maxZoom:17});
+ setTimeout(()=>coralMap.invalidateSize(),60);
+}
+function showModal(html,cleanup){
+ closeModal();const m=document.createElement('div');m.className='modal';m.id='modal';
+ m.innerHTML=`<div class="modal-box" role="dialog" aria-modal="true">${html}</div>`;
+ m.addEventListener('click',e=>{if(e.target===m)closeModal()});document.body.appendChild(m);modalCleanup=cleanup||null;
+ document.addEventListener('keydown',escClose);const f=m.querySelector('button,input,select,a');f&&f.focus();
+}
+function escClose(e){if(e.key==='Escape')closeModal()}
+function closeModal(){const m=$('modal');if(m)m.remove();document.removeEventListener('keydown',escClose);if(modalCleanup){modalCleanup();modalCleanup=null}}
+async function openPhoto(id){
+ const c=db.coral.find(x=>x.id===id);if(!c)return;const s=siteById(c.siteId);
+ let url=null;try{const b=await Store.get('img:'+id);if(b instanceof Blob)url=URL.createObjectURL(b)}catch{}
+ const rows=[['Site',`${s.code} • ${s.name}`],['Date',fmtD(c.date)+(c.timeTaken?' '+c.timeTaken:'')],['Depth',c.depth!=null?c.depth+' m':'Not set'],['Coordinates',`${(+c.lat).toFixed(6)}, ${(+c.lng).toFixed(6)}`],['Location from',(LOC_LABEL[c.locSource]||c.locSource||'')+(c.gpsAccuracy?' (±'+c.gpsAccuracy+' m)':'')],['Notes',c.notes||'—'],['Uploaded by',`${c.uploadedBy||''}, ${fmtDT(c.uploadedAt)}`],['File',`${c.fileName||''}${c.bytes?' • '+Math.round(c.bytes/1024)+' KB':''}${c.width?' • '+c.width+'×'+c.height:''}`]];
+ showModal(`<div class="item-head"><h2 style="margin:0">${esc(s.code)} • ${fmtD(c.date)}</h2><button class="btn secondary" onclick="closeModal()" aria-label="Close">✕</button></div>
+  ${url?`<img class="modal-img" src="${url}" alt="Coral photo at ${esc(s.code)}" style="margin-top:10px">`:'<div class="notice" style="margin-top:10px">The image file is not on this device (for example, it came from an imported backup).</div>'}
+  <table class="detailtbl" style="margin-top:10px">${rows.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table>
+  <div class="actions" style="margin-top:12px"><a class="btn" href="${gmapsDir(c.lat,c.lng)}" target="_blank" rel="noopener">Open in Google Maps</a><button class="btn secondary" onclick="showOnMap(${c.id})">Show on map</button>${url?`<a class="btn secondary" href="${url}" download="${esc(s.code)}_${esc(c.date)}_${c.id}.jpg">Download photo</a>`:''}${can('admin')?`<button class="btn secondary" onclick="editCoral(${c.id})">Edit</button><button class="btn danger" onclick="deleteCoral(${c.id})">Delete</button>`:''}</div>`,
+  ()=>{if(url)URL.revokeObjectURL(url)});
+}
+async function showOnMap(id){
+ closeModal();const c=db.coral.find(x=>x.id===id);if(!c)return;clearCoralFilters(false);
+ await go('coral');const m=coralMarkers[id];if(!m||!coralMap)return;
+ $('coralMap').scrollIntoView({behavior:'smooth',block:'center'});
+ if(coralLayer.zoomToShowLayer)coralLayer.zoomToShowLayer(m,()=>m.openPopup());else{coralMap.setView([c.lat,c.lng],18);m.openPopup()}
+}
+function editCoral(id){
+ if(!can('admin'))return;const c=db.coral.find(x=>x.id===id);if(!c)return;
+ showModal(`<div class="item-head"><h2 style="margin:0">Edit coral photo entry</h2><button class="btn secondary" onclick="closeModal()" aria-label="Close">✕</button></div>
+  <div class="row" style="margin-top:12px"><div class="field"><label for="eSite">Site</label><select id="eSite">${db.sites.map(s=>`<option value="${s.id}" ${s.id===c.siteId?'selected':''}>${esc(s.code)} – ${esc(s.name)}</option>`).join('')}</select></div><div class="field"><label for="eDate">Date</label><input id="eDate" type="date" value="${esc(c.date)}"></div></div>
+  <div class="row"><div class="field"><label for="eDepth">Depth (m)</label><input id="eDepth" type="number" step="0.1" min="0" max="100" value="${c.depth??''}"></div><div class="field"><label for="eTime">Time taken</label><input id="eTime" type="time" value="${esc(c.timeTaken||'')}"></div></div>
+  <div class="row"><div class="field"><label for="eLat">Latitude</label><input id="eLat" type="number" step="any" value="${c.lat}"></div><div class="field"><label for="eLng">Longitude</label><input id="eLng" type="number" step="any" value="${c.lng}"></div></div>
+  <div class="field"><label for="eNotes">Notes</label><textarea id="eNotes">${esc(c.notes||'')}</textarea></div>
+  <div class="actions"><button class="btn" onclick="saveCoralEdit(${c.id})">Save changes</button><button class="btn secondary" onclick="closeModal()">Cancel</button></div>`);
+}
+async function saveCoralEdit(id){
+ const c=db.coral.find(x=>x.id===id);if(!c||!can('admin'))return;
+ const lat=numOrNull($('eLat').value),lng=numOrNull($('eLng').value),dRaw=$('eDepth').value,depth=dRaw===''?null:+dRaw;
+ if(!validLatLng(lat,lng)){toast('Enter valid coordinates.','err');return}
+ if(depth!=null&&(isNaN(depth)||depth<0||depth>100)){toast('Depth must be 0–100 m.','err');return}
+ if(!$('eDate').value){toast('Enter the date.','err');return}
+ const prev={...c};const moved=lat!==c.lat||lng!==c.lng;
+ Object.assign(c,{siteId:+$('eSite').value,date:$('eDate').value,timeTaken:$('eTime').value,depth,lat,lng,notes:$('eNotes').value.trim(),editedBy:currentUser.name,editedAt:new Date().toISOString()});
+ if(moved)c.locSource='pin';
+ if(!await saveDB()){Object.assign(c,prev);return}
+ closeModal();refreshAll();toast('Entry updated.','ok');
+}
+async function deleteCoral(id){
+ if(!can('admin'))return;const c=db.coral.find(x=>x.id===id);if(!c)return;
+ if(!confirm(`Delete this coral photo (${siteById(c.siteId).code}, ${c.date}) and its image? This cannot be undone.`))return;
+ const prev=db.coral;db.coral=db.coral.filter(x=>x.id!==id);
+ if(!await saveDB()){db.coral=prev;return}
+ await Store.del('img:'+id).catch(()=>{});await Store.del('th:'+id).catch(()=>{});dropThumb(id);
+ closeModal();refreshAll();toast('Photo deleted.','ok');
+}
+function xmlEsc(s){return String(s??'').replace(/[<>&'"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;',"'":'&apos;','"':'&quot;'}[c]))}
+function exportKML(){
+ if(!can('export'))return;const list=coralFiltered();
+ if(!list.length){toast('No coral photos to export with the current filters.','err');return}
+ const bySite={};list.forEach(c=>(bySite[c.siteId]??=[]).push(c));
+ const pm=c=>{const s=siteById(c.siteId);const desc=`<b>${s.code} • ${s.name}</b><br/>Date: ${c.date}${c.timeTaken?' '+c.timeTaken:''}<br/>Depth: ${c.depth!=null?c.depth+' m':'not set'}<br/>Coordinates: ${(+c.lat).toFixed(6)}, ${(+c.lng).toFixed(6)}<br/>Location from: ${LOC_LABEL[c.locSource]||''}<br/>Notes: ${c.notes||'—'}<br/>Uploaded by: ${c.uploadedBy||''}<br/>Photo file: ${c.fileName||''}`;
+  return `<Placemark><name>${xmlEsc(`${s.code} • ${c.date}${c.depth!=null?' • '+c.depth+' m':''}`)}</name><description>${xmlEsc(desc)}</description><TimeStamp><when>${xmlEsc(c.date)}</when></TimeStamp><styleUrl>#coral</styleUrl><ExtendedData><Data name="site_code"><value>${xmlEsc(s.code)}</value></Data><Data name="depth_m"><value>${c.depth??''}</value></Data><Data name="location_source"><value>${xmlEsc(c.locSource)}</value></Data><Data name="notes"><value>${xmlEsc(c.notes)}</value></Data></ExtendedData><Point><coordinates>${(+c.lng).toFixed(7)},${(+c.lat).toFixed(7)},0</coordinates></Point></Placemark>`};
+ const kml=`<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${xmlEsc(cfg.name)} – Coral photos (${todayLocal()})</name>
+<Style id="coral"><IconStyle><color>ff597aff</color><scale>1.1</scale><Icon><href>http://maps.google.com/mapfiles/kml/shapes/placemark_circle.png</href></Icon></IconStyle></Style>
+<Style id="site"><IconStyle><color>ff756e0b</color><Icon><href>http://maps.google.com/mapfiles/kml/paddle/wht-blank.png</href></Icon></IconStyle></Style>
+${Object.entries(bySite).map(([sid,arr])=>{const s=siteById(+sid);return `<Folder><name>${xmlEsc(s.code+' • '+s.name)} (${arr.length})</name>${arr.map(pm).join('')}</Folder>`}).join('\n')}
+<Folder><name>Monitoring sites</name>${db.sites.filter(s=>s.lat!=null).map(s=>`<Placemark><name>${xmlEsc(s.code)}</name><description>${xmlEsc(s.name+(s.desc?' – '+s.desc:''))}</description><styleUrl>#site</styleUrl><Point><coordinates>${(+s.lng).toFixed(7)},${(+s.lat).toFixed(7)},0</coordinates></Point></Placemark>`).join('')}</Folder>
+</Document></kml>`;
+ download(`bantay_bahura_coral_photos_${todayLocal()}.kml`,kml,'application/vnd.google-earth.kml+xml');
+}
+function exportCoralCSV(){
+ if(!can('export'))return;const list=coralFiltered();
+ const rows=[['id','site_code','site_name','date','time_taken','depth_m','latitude','longitude','location_source','gps_accuracy_m','notes','uploaded_by','uploaded_at','file_name','google_maps_url']];
+ list.forEach(c=>{const s=siteById(c.siteId);rows.push([c.id,s.code,s.name,c.date,c.timeTaken,c.depth,c.lat,c.lng,LOC_LABEL[c.locSource]||c.locSource,c.gpsAccuracy,c.notes,c.uploadedBy,c.uploadedAt,c.fileName,gmapsDir(c.lat,c.lng)])});
+ download(`bantay_bahura_coral_photos_${todayLocal()}.csv`,toCSV(rows),'text/csv');
+}
+
+/* ======================= Report form ======================= */
+function buildTypeChecks(){
+ const cb=c=>`<label class="check"><input type="checkbox" value="${esc(c.v)}" onchange="toggleDetails()"> <span>${esc(c.label)}</span></label>`;
+ $('typeChecks').innerHTML=`<div class="grouphead">Reef and fish</div><div class="checkgrid">${CATS.filter(c=>!c.quake).map(cb).join('')}</div><div class="grouphead">Post-earthquake changes</div><div class="checkgrid">${CATS.filter(c=>c.quake).map(cb).join('')}</div>`;
+}
+function selectedTypes(){return [...document.querySelectorAll('#typeChecks input:checked')].map(x=>x.value)}
+function toggleDetails(){
+ const types=selectedTypes();let html='';
+ CATS.filter(c=>types.includes(c.v)).forEach(c=>{
+  if(c.free){html+=`<div class="field"><label for="d-other">Describe unusual condition</label><input id="d-other" data-detail="${esc(c.v)}" placeholder="Short factual description"></div>`;return}
+  c.fields.forEach((f,i)=>{const id='d-'+CATS.indexOf(c)+'-'+i;html+=`<div class="field"><label for="${id}">${esc(c.v)}: ${esc(f.k)}</label><select id="${id}" data-detail="${esc(c.v+' – '+f.k)}">${f.o.map(o=>`<option>${esc(o)}</option>`).join('')}</select></div>`});
+ });
+ $('detailPanel').innerHTML=html?`<div class="row">${html}</div>`:'';
+ updateEscalation();updateQuality();
+}
+function updateEscalation(){
+ const types=selectedTypes();const urgent=CATS.some(c=>c.urgent&&types.includes(c.v))||$('severity').value==='High';
+ if(!urgent){$('escalation').innerHTML='';return}
+ const contacts=(cfg.contacts||'').split('\n').map(s=>s.trim()).filter(Boolean);
+ const safety=[];
+ if(types.includes('Fish kill'))safety.push('Do not collect, sell or eat dead fish. Note the time, extent and water appearance.');
+ if(types.includes('Suspected destructive activity'))safety.push('Do not approach or confront anyone. Observe from a safe distance.');
+ if(types.includes('Crown-of-thorns'))safety.push('Do not touch crown-of-thorns starfish; their spines are venomous.');
+ if(CATS.some(c=>c.quake&&types.includes(c.v)))safety.push('Stay off unstable banks and follow PHIVOLCS aftershock and tsunami advisories.');
+ $('escalation').innerHTML=`<div class="notice alert" style="margin-top:12px"><b>⚠️ This may need official action now.</b> Saving it here is not a report to authorities. Please also contact:<ul>${contacts.map(c=>`<li>${esc(c)}</li>`).join('')||'<li>Ask your project admin to set escalation contacts.</li>'}</ul>${safety.length?'<b>Safety:</b><ul>'+safety.map(s=>`<li>${esc(s)}</li>`).join('')+'</ul>':''}</div>`;
+}
+function updateQuality(){
+ let s=30;
+ if($('obsSite').value)s+=15;if(selectedTypes().length)s+=20;if($('obsNotes').value.trim().length>=20)s+=10;
+ if($('obsLat').value&&$('obsLng').value)s+=10;if($('obsPhoto').files&&$('obsPhoto').files[0])s+=10;if(+$('duration').value>0)s+=5;
+ s=Math.min(100,s);const q=$('qualityScore');q.textContent=s+'%';q.style.background=s>=80?'#e6f5ee':s>=60?'#fff3d1':'#fde6e4';
+ return s;
+}
+function checkCoordDistance(){
+ const lat=numOrNull($('obsLat').value),lng=numOrNull($('obsLng').value);const site=siteById(+$('obsSite').value);
+ if(lat==null||lng==null||site.lat==null||site.lng==null)return '';
+ const d=distKm(lat,lng,site.lat,site.lng);return d>2?` • ⚠️ ${d.toFixed(1)} km from ${site.code}: check the site or coordinates`:'';
+}
+function useGPS(){
+ $('gpsMeta').textContent='Getting location…';
+ getPhoneGPS().then(g=>{$('obsLat').value=g.lat.toFixed(6);$('obsLng').value=g.lng.toFixed(6);gpsAccuracy=g.acc;$('gpsMeta').textContent='GPS accuracy ±'+gpsAccuracy+' m'+checkCoordDistance();updateQuality()})
+  .catch(()=>{$('gpsMeta').textContent='No GPS captured';toast('Location permission was not granted.','err')});
+}
+function onManualCoords(){gpsAccuracy=null;$('gpsMeta').textContent=($('obsLat').value||$('obsLng').value?'Manual coordinates':'No GPS captured')+checkCoordDistance();updateQuality()}
+function resetObsForm(){$('obsForm').reset();$('obsDT').value=nowLocal();gpsAccuracy=null;$('gpsMeta').textContent='No GPS captured';$('detailPanel').innerHTML='';$('escalation').innerHTML='';updateQuality()}
+async function submitObservation(e){
+ e.preventDefault();if(!can('report'))return;
+ const types=selectedTypes();
+ if(!$('obsDT').value){toast('Enter the date and time.','err');return}
+ if(!$('obsSite').value){toast('Register a monitoring site first.','err');return}
+ if(!types.length){toast('Select at least one observation type.','err');return}
+ if(!$('consent').checked){toast('Please tick the consent box to save.','err');return}
+ const lat=numOrNull($('obsLat').value),lng=numOrNull($('obsLng').value);
+ if((lat!=null||lng!=null)&&!validLatLng(lat,lng)){toast('Coordinates are incomplete or out of range.','err');return}
+ const btn=e.submitter||$('obsForm').querySelector('[type=submit]');btn.disabled=true;
+ try{
+  const details={};document.querySelectorAll('#detailPanel [data-detail]').forEach(x=>{if(x.value)details[x.dataset.detail]=x.value});
+  let photo='';try{photo=await compressImage($('obsPhoto').files[0])}catch(err){toast('Photo could not be read; saving without it.','err')}
+  const o={id:Date.now(),dt:$('obsDT').value,observer:$('obsType').value,siteId:+$('obsSite').value,conditions:$('conditions').value,
+   method:$('method').value,duration:numOrNull($('duration').value),depth:$('depth').value,tide:$('tide').value,waterTemp:numOrNull($('waterTemp').value),
+   lat,lng,gpsAccuracy:lat!=null?gpsAccuracy:null,types,details,area:$('areaBand').value,severity:$('severity').value,severityValidated:null,
+   notes:$('obsNotes').value.trim(),status:'Pending',validatorNote:'',quality:updateQuality(),sync:$('syncState').value,
+   createdBy:currentUser.name,createdRole:currentUser.role,photo,history:[]};
+  db.observations.unshift(o);
+  if(!await saveDB()){db.observations.shift();return}
+  const queued=o.sync==='queued';resetObsForm();refreshAll();
+  toast(queued?'Saved. Marked as not yet shared.':'Observation saved.','ok');go('observations');
+ }finally{btn.disabled=false}
+}
+
+/* ======================= Observation log ======================= */
+function statusBadge(s){const c=s==='Validated'?'b-valid':s==='Rejected'?'b-reject':s==='Needs Review'?'b-review':'b-pending';return `<span class="badge ${c}">${esc(s)}</span>`}
+function sevBadge(s){return `<span class="badge ${s==='High'?'b-high':s==='Moderate'?'b-mod':'b-low'}">${esc(s)}</span>`}
+function siteById(id){return db.sites.find(s=>s.id===id)||{code:'UNK',name:'Unknown site',lat:null,lng:null}}
+function detailTable(o){
+ const rows=Object.entries(o.details||{});
+ const effort=[['Method',o.method],['Time observing',o.duration?o.duration+' min':''],['Depth',o.depth],['Tide',o.tide],['Water temp',o.waterTemp!=null?o.waterTemp+' °C':''],['Conditions',o.conditions],['Area',o.area]].filter(r=>r[1]);
+ const all=[...rows,...effort];
+ return all.length?`<table class="detailtbl" style="margin-top:8px">${all.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table>`:'';
+}
+function validationPanel(o){
+ if(!can('validate'))return '';
+ if(o.createdBy===currentUser.name)return `<div class="tiny muted" style="margin-top:8px">You submitted this report, so another validator needs to review it.</div>`;
+ return `<div class="vpanel"><div class="row"><div class="field"><label for="vs-${o.id}">Validated severity</label><select id="vs-${o.id}">${['Low','Moderate','High'].map(s=>`<option ${sevFinal(o)===s?'selected':''}>${s}</option>`).join('')}</select></div><div class="field"><label for="vn-${o.id}">Validator note (required to reject)</label><input id="vn-${o.id}" value="${esc(o.validatorNote)}"></div></div><div class="actions"><button class="btn secondary" onclick="setStatus(${o.id},'Validated')">Validate</button><button class="btn secondary" onclick="setStatus(${o.id},'Needs Review')">Needs review</button><button class="btn danger" onclick="setStatus(${o.id},'Rejected')">Reject</button></div></div>`;
+}
+function renderObservations(){
+ const q=($('searchBox').value||'').toLowerCase(),sf=$('statusFilter').value,sevf=$('severityFilter').value;
+ const arr=db.observations.filter(o=>{const site=siteById(o.siteId);const txt=[site.code,site.name,o.notes,o.createdBy,...o.types,...Object.values(o.details||{})].join(' ').toLowerCase();return(!q||txt.includes(q))&&(!sf||o.status===sf)&&(!sevf||sevFinal(o)===sevf)}).sort((a,b)=>String(b.dt).localeCompare(String(a.dt)));
+ $('obsList').innerHTML=arr.length?arr.map(o=>{const s=siteById(o.siteId);const sevChanged=o.severityValidated&&o.severityValidated!==o.severity;
+  return `<div class="item"><div class="item-head"><div><b>${esc(s.code)} • ${esc(s.name)}</b><div class="tiny muted">${fmtDT(o.dt)} • ${esc(o.observer)} • by ${esc(o.createdBy)}</div></div><div>${sevBadge(sevFinal(o))} ${statusBadge(o.status)}</div></div>
+  <div style="margin:8px 0">${o.types.map(t=>`<span class="badge b-cat">${esc(t)}</span>`).join('')}</div>
+  <div class="small">${esc(o.notes||'No notes')}</div>
+  <details><summary>Details and effort</summary>${detailTable(o)}</details>
+  <div class="tiny muted" style="margin-top:7px">Completeness ${o.quality}% • ${o.sync==='queued'?'Not yet shared':'Shared'}${o.gpsAccuracy?' • GPS ±'+o.gpsAccuracy+' m':o.lat!=null?' • manual coordinates':''}${sevChanged?' • reporter said '+esc(o.severity):''}</div>
+  ${o.validatorNote?`<div class="notice" style="margin-top:8px"><b>Validator note:</b> ${esc(o.validatorNote)}${o.reviewedBy?` <span class="muted">(${esc(o.reviewedBy)}, ${fmtDT(o.reviewedAt)})</span>`:''}</div>`:''}
+  ${o.photo?`<img src="${esc(o.photo)}" alt="Photo evidence for ${esc(s.code)}" style="max-width:220px;max-height:150px;object-fit:cover;border-radius:11px;margin-top:8px">`:''}
+  ${o.history.length?`<details><summary>Review history (${o.history.length})</summary><table style="margin-top:6px">${o.history.map(h=>`<tr><td>${fmtDT(h.at)}</td><td>${esc(h.by)}</td><td>${esc(h.from)} → ${esc(h.to)}${h.severity?' • '+esc(h.severity):''}</td><td>${esc(h.note)}</td></tr>`).join('')}</table></details>`:''}
+  ${validationPanel(o)}</div>`}).join(''):'<div class="muted">No matching reports.</div>';
+}
+async function setStatus(id,status){
+ if(!can('validate'))return;
+ const o=db.observations.find(x=>x.id===id);if(!o)return;
+ if(o.createdBy===currentUser.name){toast('You cannot review your own report.','err');return}
+ const note=$('vn-'+id).value.trim(),sev=$('vs-'+id).value;
+ if(status==='Rejected'&&!note){toast('Add a reason in the validator note before rejecting.','err');$('vn-'+id).focus();return}
+ const at=new Date().toISOString(),prev=JSON.parse(JSON.stringify(o));
+ o.history.push({at,by:currentUser.name,role:currentUser.role,from:o.status,to:status,note,severity:sev});
+ Object.assign(o,{status,validatorNote:note,severityValidated:status==='Rejected'?null:sev,reviewedBy:currentUser.name,reviewedAt:at});
+ if(!await saveDB()){Object.assign(o,prev);return}
+ refreshAll();toast('Marked as '+status+'.','ok');
+}
+
+/* ======================= Sites ======================= */
+async function submitSite(e){
+ e.preventDefault();if(!can('sites'))return;
+ const code=$('siteCode').value.trim().toUpperCase(),name=$('siteName').value.trim();
+ if(!code||!name){toast('Site code and name are required.','err');return}
+ if(db.sites.some(s=>s.code.toUpperCase()===code&&s.id!==editingSiteId)){toast('Site code '+code+' already exists.','err');return}
+ const lat=numOrNull($('siteLat').value),lng=numOrNull($('siteLng').value);
+ if((lat!=null||lng!=null)&&!validLatLng(lat,lng)){toast('Coordinates are incomplete or out of range.','err');return}
+ const prev=JSON.stringify(db.sites);
+ if(editingSiteId){const s=db.sites.find(x=>x.id===editingSiteId);Object.assign(s,{code,name,lat,lng,desc:$('siteDesc').value.trim()})}
+ else db.sites.push({id:Date.now(),code,name,lat,lng,desc:$('siteDesc').value.trim()});
+ if(!await saveDB()){db.sites=JSON.parse(prev);return}
+ toast(editingSiteId?'Site '+code+' updated.':'Site '+code+' added.','ok');cancelSiteEdit();refreshAll();
+}
+function editSite(id){
+ if(!can('admin'))return;const s=db.sites.find(x=>x.id===id);if(!s)return;editingSiteId=id;
+ $('siteCode').value=s.code;$('siteName').value=s.name;$('siteLat').value=s.lat??'';$('siteLng').value=s.lng??'';$('siteDesc').value=s.desc||'';
+ $('siteFormTitle').textContent='Edit site '+s.code;$('siteSubmit').textContent='Save Site';$('siteCancel').hidden=false;$('siteCode').focus();
+}
+function cancelSiteEdit(){editingSiteId=null;$('siteForm').reset();$('siteFormTitle').textContent='Add a site';$('siteSubmit').textContent='Add Site';$('siteCancel').hidden=true}
+async function deleteSite(id){
+ if(!can('admin'))return;const s=db.sites.find(x=>x.id===id);if(!s)return;
+ const n=db.observations.filter(o=>o.siteId===id).length+db.photos.filter(p=>p.siteId===id).length+db.coral.filter(c=>c.siteId===id).length;
+ if(n){toast(`${s.code} has ${n} record(s) linked to it. Move or delete those first.`,'err');return}
+ if(!confirm(`Delete site ${s.code}?`))return;
+ const prev=db.sites;db.sites=db.sites.filter(x=>x.id!==id);if(!await saveDB()){db.sites=prev;return}refreshAll();toast('Site deleted.','ok');
+}
+function renderSites(){
+ $('siteList').innerHTML=db.sites.map(s=>{const n=db.observations.filter(o=>o.siteId===s.id).length,nc=db.coral.filter(c=>c.siteId===s.id).length;
+  return `<div class="item"><div class="item-head"><div><span class="sitecode">${esc(s.code)}</span> <b>${esc(s.name)}</b></div><span class="tiny muted">${n} report(s) • ${nc} coral photo(s)</span></div><div class="small muted" style="margin-top:6px">${esc(s.desc||'')}</div><div class="tiny muted">${s.lat!=null&&s.lng!=null?(+s.lat).toFixed(6)+', '+(+s.lng).toFixed(6):'No coordinates'}</div>${can('admin')?`<div class="actions" style="margin-top:8px"><button class="btn secondary" style="padding:6px 9px" onclick="editSite(${s.id})">Edit</button><button class="btn secondary" style="padding:6px 9px" onclick="deleteSite(${s.id})">Delete</button></div>`:''}</div>`}).join('')||'<div class="muted">No sites yet.</div>';
+}
+function populateSites(){
+ const opts=db.sites.map(s=>`<option value="${s.id}">${esc(s.code)} – ${esc(s.name)}</option>`).join('');
+ [['obsSite',opts],['photoSite',opts],['cSite',opts],['fSite','<option value="">All sites</option>'+opts]].forEach(([id,html])=>{const el=$(id),keep=el.value;el.innerHTML=html;if(keep!==''&&[...el.options].some(o=>o.value===keep))el.value=keep});
+}
+
+/* ======================= Fixed-point photos ======================= */
+async function addPhoto(e){
+ e.preventDefault();if(!can('report'))return;if(!$('photoSite').value){toast('Register a site first.','err');return}
+ let photo='';try{photo=await compressImage($('fpPhoto').files[0])}catch(err){toast('Photo could not be read.','err');return}
+ db.photos.push({id:Date.now(),siteId:+$('photoSite').value,date:$('photoDate').value,protocol:$('photoProtocol').value,notes:$('photoNotes').value.trim(),photo,createdBy:currentUser.name});
+ if(!await saveDB()){db.photos.pop();return}
+ e.target.reset();$('photoDate').value=todayLocal();refreshAll();toast('Photo record added.','ok');
+}
+function renderPhotos(){
+ const groups={};db.photos.forEach(p=>(groups[p.siteId]??=[]).push(p));
+ $('photoHistory').innerHTML=Object.entries(groups).map(([sid,arr])=>{const s=siteById(+sid);return `<div class="item"><b>${esc(s.code)} • ${esc(s.name)}</b><div class="tiny muted">${arr.length} photo record(s)</div>${[...arr].sort((a,b)=>String(a.date).localeCompare(String(b.date))).map(p=>`<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border)"><b>${fmtD(p.date)}</b> • <span class="tiny">${esc(p.protocol)}</span><div class="small muted">${esc(p.notes||'')}</div>${p.photo?`<img src="${esc(p.photo)}" alt="Fixed-point photo ${esc(s.code)} ${esc(p.date)}" style="max-width:180px;max-height:120px;object-fit:cover;border-radius:10px;margin-top:6px">`:''}</div>`).join('')}</div>`}).join('')||'<div class="muted">No fixed-point photo records yet.</div>';
+}
+
+/* ======================= Analysis & observation map ======================= */
+function countBy(arr,getter){const c={};arr.forEach(x=>[].concat(getter(x)).forEach(k=>c[k]=(c[k]||0)+1));return c}
+function barRows(obj){const entries=Object.entries(obj).sort((a,b)=>b[1]-a[1]),m=Math.max(1,...entries.map(x=>x[1]));return entries.map(([k,v])=>`<div class="barrow"><div class="small">${esc(k)}</div><div class="bar"><span style="width:${v/m*100}%"></span></div><b>${v}</b></div>`).join('')||'<div class="muted">No data.</div>'}
+function getHotspots({validatedOnly=true}={}){
+ const days=+cfg.hotspotDays||90,cutoff=Date.now()-days*864e5,rows=[];
+ for(const s of db.sites){
+  const arr=db.observations.filter(o=>o.siteId===s.id&&o.status!=='Rejected'&&(!validatedOnly||o.status==='Validated')&&new Date(o.dt).getTime()>=cutoff);
+  const highs=arr.filter(o=>sevFinal(o)==='High').length;
+  const reasons=[];if(highs>=2)reasons.push(highs+' high-severity reports');
+  Object.entries(countBy(arr,o=>o.types)).filter(([,n])=>n>=2).forEach(([k,n])=>reasons.push('repeated '+k+' ('+n+')'));
+  if(reasons.length)rows.push({site:s,reasons,count:arr.length});
+ }return rows;
+}
+function siteColor(s){
+ const arr=db.observations.filter(o=>o.siteId===s.id&&o.status!=='Rejected');
+ if(!arr.length)return '#9aaeb3';const sv=arr.map(sevFinal);return sv.includes('High')?'#c84a46':sv.includes('Moderate')?'#d99a1e':'#0b6e75';
+}
+function useMapPoint(lat,lng){if(!can('sites'))return;lmap&&lmap.closePopup();cancelSiteEdit();go('sites');$('siteLat').value=lat;$('siteLng').value=lng;$('siteCode').focus();toast('Coordinates copied. Add a code and name to register the site.')}
+async function renderMap(){
+ const incl=$('hsIncludePending').checked;$('hsDays').textContent=+cfg.hotspotDays||90;
+ const hs=getHotspots({validatedOnly:!incl});
+ $('hotspotList').innerHTML=hs.length?hs.map(h=>`<div class="item"><b>${esc(h.site.code)} • ${esc(h.site.name)}</b><div class="small">${h.reasons.map(esc).join('; ')}</div><div class="tiny muted">${h.count} report(s) in window</div></div>`).join(''):'<div class="muted">No site meets the attention threshold.</div>';
+ $('siteSummaryMap').innerHTML=db.sites.map(s=>{const arr=db.observations.filter(o=>o.siteId===s.id);return `<div class="item"><div class="item-head"><div><span class="sitecode">${esc(s.code)}</span> <b>${esc(s.name)}</b></div><span class="tiny muted">${arr.length} observation(s)</span></div><div class="tiny muted">${s.lat!=null&&s.lng!=null?(+s.lat).toFixed(4)+', '+(+s.lng).toFixed(4):'Coordinates not yet set'}</div></div>`}).join('')||'<div class="muted">No sites yet.</div>';
+ const located=db.sites.filter(s=>s.lat!=null&&s.lng!=null),c=defaultCenter();
+ $('mapLinks').innerHTML=`<a class="btn secondary" href="https://www.openstreetmap.org/?mlat=${c[0].toFixed(5)}&mlon=${c[1].toFixed(5)}#map=15/${c[0].toFixed(5)}/${c[1].toFixed(5)}" target="_blank" rel="noopener">Open in OpenStreetMap</a><a class="btn secondary" href="https://www.google.com/maps/search/?api=1&query=${c[0].toFixed(5)},${c[1].toFixed(5)}" target="_blank" rel="noopener">Open in Google Maps</a>`;
+ const el=$('leafletMap');
+ if(!window.L){mapFallback(el);return}
+ if(!lmap){
+  el.innerHTML='';const r=makeMap(el);lmap=r.m;llayer=L.layerGroup().addTo(lmap);obsCoralLayer=L.layerGroup().addTo(lmap);
+  r.ctl.addOverlay(llayer,'Sites & reports');r.ctl.addOverlay(obsCoralLayer,'Coral photos');
+  lmap.on('click',e=>{const la=e.latlng.lat.toFixed(6),ln=e.latlng.lng.toFixed(6);
+   L.popup().setLatLng(e.latlng).setContent(`<b>${la}, ${ln}</b>${can('sites')?`<br><button class="btn secondary" style="padding:5px 8px;margin-top:6px" onclick="useMapPoint(${la},${ln})">Use for a new site</button>`:''}`).openOn(lmap)});
+ }
+ llayer.clearLayers();const pts=[];
+ located.forEach(s=>{const arr=db.observations.filter(o=>o.siteId===s.id&&o.status!=='Rejected');
+  L.circleMarker([s.lat,s.lng],{radius:8+Math.min(arr.length,6)*1.5,color:'#fff',weight:2,fillColor:siteColor(s),fillOpacity:.9})
+   .bindPopup(`<b>${esc(s.code)} • ${esc(s.name)}</b><br>${arr.length} report(s)<br>${Object.entries(countBy(arr,o=>o.types)).map(([k,v])=>esc(k)+' ('+v+')').join('<br>')}`).addTo(llayer);pts.push([s.lat,s.lng])});
+ db.observations.filter(o=>o.lat!=null&&o.lng!=null&&o.status!=='Rejected').forEach(o=>{const s=siteById(o.siteId);if(s.lat!=null&&distKm(o.lat,o.lng,s.lat,s.lng)<0.02)return;
+  L.circleMarker([o.lat,o.lng],{radius:5,color:'#fff',weight:1,fillColor:'#6b4fa0',fillOpacity:.9}).bindPopup(`${esc(s.code)} • ${esc(o.types.join(', '))}<br>${fmtDT(o.dt)}`).addTo(llayer);pts.push([o.lat,o.lng])});
+ db.coral.forEach(c=>pts.push([c.lat,c.lng]));
+ if(pts.length)lmap.fitBounds(pts,{padding:[40,40],maxZoom:16});else lmap.setView(c,12);
+ setTimeout(()=>lmap.invalidateSize(),60);
+ const thumbs=await Promise.all(db.coral.map(x=>thumbURL(x.id)));
+ obsCoralLayer.clearLayers();
+ db.coral.forEach((x,i)=>L.marker([x.lat,x.lng],{icon:photoIcon(thumbs[i]),alt:'Coral photo'}).bindPopup(()=>coralPopup(x,thumbs[i]),{maxWidth:260}).addTo(obsCoralLayer));
+}
+function renderHome(){
+ $('heroBadge').textContent=`Pilot • Barangay ${cfg.barangay}, ${cfg.municipality}, ${cfg.province}`;
+ $('heroText').textContent=`A student-led citizen-science system for documenting reef conditions, coral photos, repeat observations and community concerns${cfg.context?' '+cfg.context:''}.`;
+ const val=db.observations.filter(o=>o.status==='Validated');
+ $('kTotal').textContent=db.observations.length;$('kValidated').textContent=val.length;$('kSites').textContent=db.sites.length;$('kHigh').textContent=val.filter(o=>sevFinal(o)==='High').length;
+ $('coralCount0').textContent=db.coral.length;
+ $('offlineCount').textContent=db.observations.filter(o=>o.sync==='queued').length;$('reviewCount').textContent=db.observations.filter(o=>['Pending','Needs Review'].includes(o.status)).length;
+ $('repeatCount').textContent=Object.values(countBy(db.photos,p=>p.siteId)).filter(n=>n>=2).length;$('alertCount').textContent=getHotspots().length;
+ $('statusBars').innerHTML=barRows(countBy(db.observations,o=>o.status));
+ $('topConditions').innerHTML=barRows(countBy(val,o=>o.types));
+ const ev=[...db.observations.map(o=>({t:o.dt,h:`${esc(siteById(o.siteId).code)} • ${esc(o.types.join(', '))}`,s:esc(o.status)})),...db.coral.map(c=>({t:c.date+'T'+(c.timeTaken||'00:00'),h:`${esc(siteById(c.siteId).code)} • Coral photo${c.depth!=null?' at '+esc(c.depth)+' m':''}`,s:'by '+esc(c.uploadedBy||'')}))].sort((a,b)=>String(b.t).localeCompare(String(a.t))).slice(0,6);
+ $('recentActivity').innerHTML=ev.map(e=>`<div class="event"><b>${e.h}</b><div class="tiny muted">${fmtDT(e.t)} • ${e.s}</div></div>`).join('')||'<div class="muted">No activity yet.</div>';
+}
+function renderBrief(){
+ const val=db.observations.filter(o=>o.status==='Validated');
+ const conds=countBy(val,o=>o.types),sev=countBy(val,sevFinal),top=Object.entries(conds).sort((a,b)=>b[1]-a[1]).slice(0,6);
+ const dts=val.map(o=>o.dt).sort();const period=dts.length?`${fmtD(dts[0])} – ${fmtD(dts[dts.length-1])}`:'No validated reports yet';
+ const sitesWith=new Set(val.map(o=>o.siteId)).size,observers=new Set(val.map(o=>o.createdBy)).size;
+ const hs=getHotspots({validatedOnly:true});
+ const quake=val.filter(o=>o.types.some(t=>CATS.find(c=>c.v===t&&c.quake)));
+ const contacts=(cfg.contacts||'').split('\n').map(s=>s.trim()).filter(Boolean);
+ const coralSites=new Set(db.coral.map(c=>c.siteId)).size,depths=db.coral.map(c=>c.depth).filter(d=>d!=null);
+ $('briefContent').innerHTML=`<h2>${esc(cfg.name)} – Community Reef Condition & Recommendations Brief</h2>
+ <table style="max-width:620px;margin-bottom:12px"><tr><td><b>Area</b></td><td>Barangay ${esc(cfg.barangay)}, ${esc(cfg.municipality)}, ${esc(cfg.province)}</td></tr><tr><td><b>Period covered</b></td><td>${period}</td></tr><tr><td><b>Generated</b></td><td>${fmtDT(new Date())} by ${esc(currentUser?currentUser.name:'')}</td></tr><tr><td><b>Basis</b></td><td>${val.length} validated report(s) from ${observers} observer(s) at ${sitesWith} of ${db.sites.length} registered site(s)</td></tr></table>
+ <p><b>Purpose:</b> Student-led citizen-science extension pilot supporting community awareness and repeat reef observations${cfg.context?' '+esc(cfg.context):''}.</p>
+ <h3>Most frequently validated conditions</h3>${top.length?'<ol>'+top.map(([k,v])=>`<li>${esc(k)}: ${v} report(s)</li>`).join('')+'</ol>':'<p>No validated observations.</p>'}
+ <h3>Severity profile (validated severity)</h3><p>Low: ${sev.Low||0} • Moderate: ${sev.Moderate||0} • High: ${sev.High||0}</p>
+ ${quake.length?`<h3>Possible post-earthquake changes</h3><ul>${quake.map(o=>`<li><b>${esc(siteById(o.siteId).code)}</b> (${fmtD(o.dt)}): ${esc(o.types.filter(t=>CATS.find(c=>c.v===t&&c.quake)).join(', '))}</li>`).join('')}</ul><p class="small muted">These are observations of change. Their cause (earthquake vs. other factors) is not confirmed.</p>`:''}
+ <h3>Site-level attention points (last ${+cfg.hotspotDays||90} days)</h3>${hs.length?'<ul>'+hs.map(h=>`<li><b>${esc(h.site.code)} ${esc(h.site.name)}</b>: ${h.reasons.map(esc).join('; ')}.</li>`).join('')+'</ul>':'<p>No site meets the attention threshold.</p>'}
+ <h3>Coral photo documentation</h3><p>${db.coral.length?`${db.coral.length} geotagged coral photo(s) from the research team at ${coralSites} site(s)${depths.length?`, depths ${Math.min(...depths)}–${Math.max(...depths)} m`:''}. Photos document condition at a point in time and are not a substitute for a transect survey.`:'No coral photos recorded yet.'}</p>
+ <h3>Recommended extension actions</h3><ul><li>Repeat observations at sites with moderate or high severity reports.</li><li>Use fixed-point and geotagged coral photos to document visible change over time.</li><li>Share validated findings in a short community feedback session.</li><li>Refer urgent, enforcement-related, fish-kill or major environmental concerns to the appropriate official channels.</li><li>Treat citizen reports as supplementary evidence and validate important findings through field assessment when feasible.</li></ul>
+ ${contacts.length?`<h3>Contacts for urgent concerns</h3><ul>${contacts.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:''}
+ <p class="tiny muted">This brief is generated from citizen-science observations. It is not an official ecological status classification or regulatory report.</p>`;
+}
+
+/* ======================= Settings, import / export ======================= */
+function saveSettings(){
+ if(!can('admin'))return;
+ cfg={...cfg,name:$('cfgName').value.trim()||DEFAULT_CFG.name,barangay:$('cfgBarangay').value.trim(),municipality:$('cfgMunicipality').value.trim(),province:$('cfgProvince').value.trim(),context:$('cfgContext').value.trim(),hotspotDays:Math.max(7,Math.min(730,+$('cfgDays').value||90)),contacts:$('cfgContacts').value};
+ saveCfg();refreshAll();toast('Settings saved.','ok');
+}
+function fillSettings(){$('cfgName').value=cfg.name;$('cfgBarangay').value=cfg.barangay;$('cfgMunicipality').value=cfg.municipality;$('cfgProvince').value=cfg.province;$('cfgContext').value=cfg.context||'';$('cfgDays').value=cfg.hotspotDays||90;$('cfgContacts').value=cfg.contacts||''}
+async function renderStorageInfo(){try{if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();$('storageInfo').textContent=`Storage used on this device: ${(e.usage/1048576).toFixed(1)} MB of about ${(e.quota/1048576).toFixed(0)} MB available.`}}catch{}}
+function toCSV(rows){return '﻿'+rows.map(r=>r.map(v=>`"${String(v??'').replaceAll('"','""')}"`).join(',')).join('\r\n')}
+function exportCSV(){
+ if(!can('export'))return;
+ const rows=[['id','date_time','site_code','site_name','observer','created_by','categories','details','method','duration_min','depth','tide','water_temp_c','conditions','area','severity_reported','severity_validated','status','reviewed_by','reviewed_at','validator_note','quality','shared','latitude','longitude','gps_accuracy_m','notes','has_photo']];
+ db.observations.forEach(o=>{const s=siteById(o.siteId);rows.push([o.id,o.dt,s.code,s.name,o.observer,o.createdBy,o.types.join('|'),Object.entries(o.details||{}).map(([k,v])=>k+'='+v).join('; '),o.method,o.duration,o.depth,o.tide,o.waterTemp,o.conditions,o.area,o.severity,o.severityValidated,o.status,o.reviewedBy,o.reviewedAt,o.validatorNote,o.quality,o.sync==='queued'?'no':'yes',o.lat,o.lng,o.gpsAccuracy,o.notes,o.photo?'yes':'no'])});
+ download(`bantay_bahura_observations_${todayLocal()}.csv`,toCSV(rows),'text/csv');
+}
+function exportGeoJSON(){
+ if(!can('export'))return;
+ const features=db.observations.map(o=>{const s=siteById(o.siteId);const lat=o.lat??s.lat,lng=o.lng??s.lng;if(lat==null||lng==null)return null;
+  return {type:'Feature',geometry:{type:'Point',coordinates:[+lng,+lat]},properties:{id:o.id,date_time:o.dt,site_code:s.code,categories:o.types.join('|'),severity:sevFinal(o),status:o.status,notes:o.notes,location:o.lat!=null?'report GPS':'site point'}}}).filter(Boolean);
+ download(`bantay_bahura_observations_${todayLocal()}.geojson`,JSON.stringify({type:'FeatureCollection',features},null,1),'application/geo+json');
+}
+function exportJSON(){if(!can('export'))return;const {users,...data}=db;download(`bantay_bahura_backup_${todayLocal()}.json`,JSON.stringify({app:'bantay-bahura',version:4,exportedAt:new Date().toISOString(),exportedBy:currentUser.name,config:cfg,...data},null,2),'application/json')}
+function download(name,content,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+async function importJSON(file){
+ if(!file||!can('admin'))return;
+ let data;try{data=JSON.parse(await file.text())}catch{toast('That file is not valid JSON.','err');return}
+ if(!data||!Array.isArray(data.observations)||!Array.isArray(data.sites)){toast('This does not look like a Bantay Bahura backup.','err');return}
+ normalizeDB(data);
+ const before=JSON.stringify(db);const idMap={};let ns=0,no=0,np=0,nc=0,skipped=0;
+ data.sites.forEach(s=>{const ex=db.sites.find(x=>String(x.code).toUpperCase()===String(s.code).toUpperCase());
+  if(ex){idMap[s.id]=ex.id;return}let id=s.id;while(db.sites.some(x=>x.id===id))id=Date.now()+Math.floor(Math.random()*1e6);
+  idMap[s.id]=id;db.sites.push({id,code:String(s.code||'').toUpperCase(),name:s.name||'',lat:numOrNull(s.lat),lng:numOrNull(s.lng),desc:s.desc||''});ns++});
+ const obsIds=new Set(db.observations.map(o=>o.id));
+ data.observations.forEach(o=>{if(obsIds.has(o.id)){skipped++;return}o.siteId=idMap[o.siteId]??o.siteId;db.observations.push(o);no++});
+ const phIds=new Set(db.photos.map(p=>p.id));
+ data.photos.forEach(p=>{if(phIds.has(p.id))return;p.siteId=idMap[p.siteId]??p.siteId;db.photos.push(p);np++});
+ const cIds=new Set(db.coral.map(c=>c.id));
+ data.coral.forEach(c=>{if(cIds.has(c.id)||!validLatLng(numOrNull(c.lat),numOrNull(c.lng)))return;c.siteId=idMap[c.siteId]??c.siteId;db.coral.push(c);nc++});
+ if(!await saveDB()){db=JSON.parse(before);return}
+ refreshAll();toast(`Imported ${no} observation(s), ${nc} coral photo entr${nc===1?'y':'ies'}, ${np} photo record(s), ${ns} new site(s). ${skipped} already present.`,'ok');
+}
+async function wipeCoralImages(){for(const c of db.coral){await Store.del('img:'+c.id).catch(()=>{});await Store.del('th:'+c.id).catch(()=>{});dropThumb(c.id)}}
+async function loadDemo(){
+ if(!can('admin'))return;
+ if(!confirm('Replace ALL sites, observations, photos and coral photos on this device with demo data? User accounts are kept.\n\nThis cannot be undone. Export a JSON backup first if you need the current data.'))return;
+ await wipeCoralImages();const users=db.users;db=normalizeDB(demoDB());db.users=users;await seedDemoCoral();
+ if(await saveDB()){refreshAll();toast('Demo data loaded.','ok')}
+}
+async function clearData(){
+ if(!can('admin'))return;
+ if(!confirm('Delete all observations, fixed-point photos and coral photos on this device? Sites and users are kept.\n\nThis cannot be undone.'))return;
+ await wipeCoralImages();db.observations=[];db.photos=[];db.coral=[];
+ if(await saveDB()){refreshAll();toast('Records cleared.','ok')}
+}
+
+/* ======================= Refresh & init ======================= */
+function refreshAll(){
+ if(!currentUser)return;
+ $('brandName').textContent=cfg.name;fillSettings();
+ populateSites();renderSites();renderPhotos();renderObservations();renderHome();renderBrief();updateQuality();
+ if($('mapview').classList.contains('active'))renderMap();
+ renderCoral();
+ if($('settings').classList.contains('active'))renderUsers();
+}
+function setupStatic(){
+ buildTypeChecks();
+ $('obsDT').value=nowLocal();$('photoDate').value=todayLocal();
+ $('obsForm').addEventListener('submit',submitObservation);
+ $('siteForm').addEventListener('submit',submitSite);
+ $('photoForm').addEventListener('submit',addPhoto);
+ $('userForm').addEventListener('submit',addUser);
+ ['obsSite','obsNotes','obsPhoto','duration'].forEach(id=>$(id).addEventListener('input',updateQuality));
+ $('obsPhoto').addEventListener('change',updateQuality);
+ $('obsSite').addEventListener('change',()=>{if($('obsLat').value&&$('obsLng').value)$('gpsMeta').textContent=(gpsAccuracy?'GPS accuracy ±'+gpsAccuracy+' m':'Manual coordinates')+checkCoordDistance()});
+ ['obsLat','obsLng'].forEach(id=>$(id).addEventListener('input',onManualCoords));
+ $('severity').addEventListener('change',updateEscalation);
+}
+(async function init(){
+ cfg={...DEFAULT_CFG,...(safeJSON(localStorage.getItem(CFGKEY))||safeJSON(localStorage.getItem(LEGACY_CFG))||{})};
+ try{await Store.open()}catch(e){console.warn('IndexedDB unavailable, using localStorage',e)}
+ try{db=await Store.get(STORE_KEY)}catch{db=null}
+ let migrated=false,fresh=false;
+ if(!db){const legacy=safeJSON(localStorage.getItem(LEGACY_DB));fresh=!legacy;db=legacy||demoDB();migrated=!!legacy}
+ const needCoralSeed=fresh||!Array.isArray(db.coral);
+ normalizeDB(db);
+ if(needCoralSeed)await seedDemoCoral();
+ await saveDB();
+ setupStatic();
+ const sess=safeJSON(sessionStorage.getItem(USERKEY));const u=sess&&db.users.find(x=>x.id===sess.id&&x.active);
+ if(u){currentUser={id:u.id,name:u.name,role:u.role};showApp()}else showLogin();
+ if(migrated)toast('Your data from the previous version was carried over.','ok');
+ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
