@@ -1,5 +1,5 @@
 /* Bantay Bahura service worker: offline app shell, map libraries and recently viewed map tiles. */
-const VERSION = 'bb-v5.0.0';
+const VERSION = 'bb-v5.1.0';
 const SHELL = `${VERSION}-shell`;
 const TILES = `${VERSION}-tiles`;
 const MAX_TILES = 600;

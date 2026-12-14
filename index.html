@@ -121,7 +121,7 @@ details summary{cursor:pointer;font-size:12px;color:var(--brand);font-weight:700
  <div class="topbar">
    <div class="logo" aria-hidden="true">🐠</div>
    <div class="brand"><h1 id="brandName">Bantay Bahura</h1><p>Citizen Science Reef Observation System</p></div>
-   <div class="userchip" id="userChip" hidden><span id="userRoleText">Guest</span><button class="btn secondary" style="padding:6px 9px" onclick="logout()">Sign out</button></div>
+   <div class="userchip" id="userChip" hidden><span id="userRoleText">Guest</span><button class="btn secondary" style="padding:6px 9px" onclick="showPasswordReset()">Password</button><button class="btn secondary" style="padding:6px 9px" onclick="logout()">Sign out</button></div>
  </div>
 </header>
 
@@ -440,6 +440,14 @@ details summary{cursor:pointer;font-size:12px;color:var(--brand);font-weight:700
     <div class="card">
       <h2>Users</h2>
       <p class="small muted">Everyone who creates an account appears here. Choose a role to let them take part; untick Active to block their sign-in. Records they made are kept.</p>
+      <form id="addUserForm" style="margin-top:6px">
+        <h3 style="font-size:15px;margin-bottom:10px">Add a user</h3>
+        <div class="row"><div class="field"><label for="auName">Name</label><input id="auName" autocomplete="off" required></div><div class="field"><label for="auEmail">Email</label><input id="auEmail" type="email" autocomplete="off" required></div></div>
+        <div class="row"><div class="field"><label for="auRole">Role</label><select id="auRole"></select></div><div class="field"><label for="auPassword">Temporary password (at least 8 characters)</label><div class="actions" style="flex-wrap:nowrap"><input id="auPassword" type="text" autocomplete="off" minlength="8" required><button type="button" class="btn secondary" style="padding:9px 10px;white-space:nowrap" onclick="$('auPassword').value=suggestPassword()">Suggest</button></div></div></div>
+        <button class="btn" type="submit">Add user</button>
+        <p class="tiny muted" style="margin-top:8px">The account works straight away, with no confirmation email. Give the person their email and temporary password privately, and ask them to change it with the Password button after signing in.</p>
+      </form>
+      <h3 style="font-size:15px;margin:16px 0 8px">All users</h3>
       <div id="userList" style="margin-top:8px"></div>
       <div class="notice info" style="margin-top:12px"><b>Roles:</b> <i>Community Reporter</i> submits observations. <i>Student Validator</i> reviews them and adds sites. <i>Uploader (Research Team)</i> uploads and maps coral photos. <i>Faculty / Project Admin</i> manages everything. <i>LGU / MPA Contact</i> and <i>Pending approval</i> can view only.</div>
     </div>
@@ -816,10 +824,65 @@ async function updateUser(id,field,value){
 }
 function renderUsers(){
  const opts=['pending',...ROLES];
+ $('auRole').innerHTML=opts.map(r=>`<option value="${esc(r)}" ${r==='Community Reporter'?'selected':''}>${esc(roleLabel(r))}</option>`).join('');
  const pendingN=db.users.filter(u=>u.role==='pending'&&u.active).length;
  $('userList').innerHTML=(pendingN?`<div class="notice" style="margin-bottom:10px"><b>${pendingN} account(s) waiting for approval.</b> Choose a role to let them take part.</div>`:'')+
- `<table><tr><th>Name</th><th>Role</th><th>Active</th></tr>${db.users.map(u=>`<tr><td>${esc(u.name)}${u.id===currentUser.id?' <span class="tiny muted">(you)</span>':''}<div class="tiny muted">${esc(u.email||'')}</div></td><td><select aria-label="Role for ${esc(u.name)}" onchange="updateUser('${u.id}','role',this.value)">${opts.map(r=>`<option value="${esc(r)}" ${u.role===r?'selected':''}>${esc(roleLabel(r))}</option>`).join('')}</select></td><td><input type="checkbox" aria-label="Active" style="width:auto" ${u.active?'checked':''} onchange="updateUser('${u.id}','active',this.checked)"></td></tr>`).join('')}</table>`;
+ `<table><tr><th>Name</th><th>Role</th><th>Active</th><th></th></tr>${db.users.map(u=>`<tr><td>${esc(u.name)}${u.id===currentUser.id?' <span class="tiny muted">(you)</span>':''}<div class="tiny muted">${esc(u.email||'')}</div></td><td><select aria-label="Role for ${esc(u.name)}" onchange="updateUser('${u.id}','role',this.value)">${opts.map(r=>`<option value="${esc(r)}" ${u.role===r?'selected':''}>${esc(roleLabel(r))}</option>`).join('')}</select></td><td><input type="checkbox" aria-label="Active" style="width:auto" ${u.active?'checked':''} onchange="updateUser('${u.id}','active',this.checked)"></td><td><button class="btn secondary" style="padding:6px 9px" onclick="editUser('${u.id}')">Edit</button></td></tr>`).join('')}</table>`;
 }
+function suggestPassword(){
+ const chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
+ const a=new Uint32Array(12);crypto.getRandomValues(a);
+ return 'Reef-'+[...a].map(n=>chars[n%chars.length]).join('').replace(/(.{4})(?=.)/g,'$1-');
+}
+async function callAdmin(body){
+ if(!navigator.onLine)throw new Error('You need a connection to manage users.');
+ const {data,error}=await sb.functions.invoke('admin-users',{body});
+ if(error){let msg=error.message;try{const j=await error.context.json();if(j&&j.error)msg=j.error}catch{}throw new Error(msg)}
+ if(data&&data.error)throw new Error(data.error);
+ return data;
+}
+async function addUserAdmin(e){
+ e.preventDefault();if(!can('admin'))return;
+ const name=$('auName').value.trim(),email=$('auEmail').value.trim(),role=$('auRole').value,password=$('auPassword').value;
+ if(!name){toast('Enter the name.','err');return}
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){toast('Enter a valid email.','err');return}
+ if(password.length<8){toast('The temporary password needs at least 8 characters.','err');return}
+ if(db.users.some(u=>(u.email||'').toLowerCase()===email.toLowerCase())){toast('A user with that email already exists.','err');return}
+ const btn=e.submitter||$('addUserForm').querySelector('[type=submit]');btn.disabled=true;
+ try{
+  await callAdmin({action:'create',name,email,role,password});
+  e.target.reset();toast(`${name} added as ${roleLabel(role)}. Share the temporary password privately.`,'ok');await reload();
+ }catch(err){toast(err.message,'err')}finally{btn.disabled=false}
+}
+function editUser(id){
+ if(!can('admin'))return;const u=db.users.find(x=>x.id===id);if(!u)return;
+ const opts=['pending',...ROLES];const self=id===currentUser.id;
+ showModal(`<div class="item-head"><h2 style="margin:0">Edit user</h2><button class="btn secondary" onclick="closeModal()" aria-label="Close">✕</button></div>
+  <div class="row" style="margin-top:12px"><div class="field"><label for="euName">Name</label><input id="euName" value="${esc(u.name)}"></div><div class="field"><label for="euEmail">Email (used to sign in)</label><input id="euEmail" type="email" value="${esc(u.email||'')}"></div></div>
+  <div class="row"><div class="field"><label for="euRole">Role</label><select id="euRole" ${self?'disabled':''}>${opts.map(r=>`<option value="${esc(r)}" ${u.role===r?'selected':''}>${esc(roleLabel(r))}</option>`).join('')}</select>${self?'<div class="tiny muted" style="margin-top:4px">You cannot change your own role.</div>':''}</div>
+  <div class="field"><label for="euPassword">New password (leave blank to keep)</label><div class="actions" style="flex-wrap:nowrap"><input id="euPassword" type="text" autocomplete="off"><button type="button" class="btn secondary" style="padding:9px 10px" onclick="$('euPassword').value=suggestPassword()">Suggest</button></div></div></div>
+  <label class="check" style="margin-bottom:12px"><input id="euActive" type="checkbox" ${u.active?'checked':''} ${self?'disabled':''}> <span>Active (can sign in)</span></label>
+  <div class="actions"><button class="btn" id="euSave" onclick="saveUserEdit('${u.id}')">Save changes</button><button class="btn secondary" onclick="closeModal()">Cancel</button></div>`);
+}
+async function saveUserEdit(id){
+ const u=db.users.find(x=>x.id===id);if(!u)return;
+ const body={action:'update',id};
+ const name=$('euName').value.trim(),email=$('euEmail').value.trim(),role=$('euRole').value,active=$('euActive').checked,pw=$('euPassword').value;
+ if(name!==u.name)body.name=name;
+ if(email.toLowerCase()!==(u.email||'').toLowerCase())body.email=email;
+ if(id!==currentUser.id&&role!==u.role)body.role=role;
+ if(id!==currentUser.id&&active!==u.active)body.active=active;
+ if(pw){if(pw.length<8){toast('The new password needs at least 8 characters.','err');return}body.password=pw}
+ if(Object.keys(body).length===2){closeModal();return}
+ $('euSave').disabled=true;
+ try{
+  await callAdmin(body);closeModal();
+  toast(body.password?'User updated. Share the new password privately.':'User updated.','ok');
+  if(id===currentUser.id&&body.name)currentUser.name=name;
+  await reload();if(id===currentUser.id)$('userRoleText').textContent=currentUser.name+' • '+roleLabel(currentUser.role);
+ }catch(err){toast(err.message,'err');$('euSave').disabled=false}
+}
+
 function applyPerms(){
  document.querySelectorAll('[data-perm]').forEach(e=>e.hidden=!can(e.dataset.perm));
  document.querySelectorAll('[data-noperm]').forEach(e=>e.hidden=can(e.dataset.noperm));
@@ -1386,6 +1449,7 @@ function setupStatic(){
  $('photoForm').addEventListener('submit',addPhoto);
  $('signInForm').addEventListener('submit',signIn);
  $('signUpForm').addEventListener('submit',signUp);
+ $('addUserForm').addEventListener('submit',addUserAdmin);
  ['obsSite','obsNotes','obsPhoto','duration'].forEach(id=>$(id).addEventListener('input',updateQuality));
  $('obsPhoto').addEventListener('change',updateQuality);
  $('obsSite').addEventListener('change',()=>{if($('obsLat').value&&$('obsLng').value)$('gpsMeta').textContent=(gpsAccuracy?'GPS accuracy ±'+gpsAccuracy+' m':'Manual coordinates')+checkCoordDistance()});
