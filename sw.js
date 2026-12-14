@@ -1,5 +1,5 @@
 /* Bantay Bahura service worker: offline app shell, map libraries and recently viewed map tiles. */
-const VERSION = 'bb-v4.0.0';
+const VERSION = 'bb-v5.0.0';
 const SHELL = `${VERSION}-shell`;
 const TILES = `${VERSION}-tiles`;
 const MAX_TILES = 600;
@@ -19,6 +19,7 @@ const LIBS = [
   'https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.min.css',
   'https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.Default.min.css',
   'https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.js',
+  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js',
 ];
 const TILE_HOSTS = ['server.arcgisonline.com', 'basemaps.cartocdn.com', 'tile.openstreetmap.org'];
 

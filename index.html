@@ -103,6 +103,7 @@ details summary{cursor:pointer;font-size:12px;color:var(--brand);font-weight:700
 .toast{background:#15323a;color:white;padding:11px 14px;border-radius:12px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.2)}
 .toast.err{background:#a23c38}.toast.ok{background:#2c8b62}
 .mobile-nav{display:none}
+.linkbtn{background:none;border:0;padding:0;color:var(--brand);font-weight:700;cursor:pointer;font-size:13px;text-decoration:underline}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media(max-width:900px){
  .layout{grid-template-columns:1fr}.sidebar{display:none}
@@ -127,11 +128,24 @@ details summary{cursor:pointer;font-size:12px;color:var(--brand);font-weight:700
 <div class="container">
 <div id="loginView" class="login-wrap" hidden>
  <div class="card login">
-   <h2>Sign in</h2>
-   <p class="muted">Choose your account.</p>
-   <div class="field"><label for="loginUser">Account</label><select id="loginUser"></select></div>
-   <button class="btn" style="width:100%" onclick="login()">Sign in</button>
-   <p class="tiny muted" style="margin-top:12px">Prototype accounts are kept on this device and have no password. The admin adds and manages them in Project Settings. Secure sign-in comes with the server version.</p>
+   <h2>Bantay Bahura</h2>
+   <p class="muted small">Citizen-science reef observation and coral photo map for Barangay Kamanga, Maasim, Sarangani.</p>
+   <div id="authMsg" class="notice info" hidden role="status"></div>
+   <form id="signInForm" style="margin-top:12px">
+     <div class="field"><label for="siEmail">Email</label><input id="siEmail" type="email" autocomplete="email" required></div>
+     <div class="field"><label for="siPassword">Password</label><input id="siPassword" type="password" autocomplete="current-password" required></div>
+     <button class="btn" type="submit" style="width:100%">Sign in</button>
+     <div class="actions" style="justify-content:space-between;margin-top:10px"><button type="button" class="linkbtn" onclick="authMode('signup')">Create an account</button><button type="button" class="linkbtn" onclick="forgotPassword()">Forgot password?</button></div>
+   </form>
+   <form id="signUpForm" style="margin-top:12px" hidden>
+     <div class="field"><label for="suName">Your name</label><input id="suName" autocomplete="name" required></div>
+     <div class="field"><label for="suEmail">Email</label><input id="suEmail" type="email" autocomplete="email" required></div>
+     <div class="field"><label for="suPassword">Password (at least 8 characters)</label><input id="suPassword" type="password" autocomplete="new-password" minlength="8" required></div>
+     <label class="check" style="margin-bottom:12px"><input id="suConsent" type="checkbox"> <span>I agree that my name and email are stored to run this project, in line with the Data Privacy Act of 2012 (RA 10173).</span></label>
+     <button class="btn" type="submit" style="width:100%">Create account</button>
+     <div class="actions" style="margin-top:10px"><button type="button" class="linkbtn" onclick="authMode('signin')">I already have an account</button></div>
+   </form>
+   <p class="tiny muted" style="margin-top:14px">New accounts can view the map and reports once the email is confirmed. The project admin then assigns a role so you can submit reports or upload photos.</p>
  </div>
 </div>
 
@@ -151,6 +165,7 @@ details summary{cursor:pointer;font-size:12px;color:var(--brand);font-weight:700
  </aside>
 
  <main>
+  <div id="pendingBanner" class="notice" style="margin-bottom:14px" hidden><b>Your account is waiting for approval.</b> You can view the map, gallery and reports now. The project admin will assign your role so you can submit reports or upload photos.</div>
   <!-- DASHBOARD -->
   <section id="home" class="view active">
    <div class="hero">
@@ -164,7 +179,7 @@ details summary{cursor:pointer;font-size:12px;color:var(--brand);font-weight:700
       <h3>Field status</h3>
       <div class="small">Coral photos mapped: <b id="coralCount0">0</b></div>
       <div class="small">Reports needing review: <b id="reviewCount">0</b></div>
-      <div class="small">Marked as not yet shared: <b id="offlineCount">0</b></div>
+      <div class="small">Waiting to upload (this phone): <b id="offlineCount">0</b></div>
       <div class="small">Sites with repeat photos: <b id="repeatCount">0</b></div>
       <div class="small">Validated attention sites: <b id="alertCount">0</b></div>
     </div>
@@ -297,7 +312,7 @@ details summary{cursor:pointer;font-size:12px;color:var(--brand);font-weight:700
       <div class="row">
         <div class="field"><label for="severity">Reporter-assessed severity</label><select id="severity"><option>Low</option><option>Moderate</option><option>High</option></select>
           <div class="rubric"><b>Low</b>: very localized, a few items/individuals, no ongoing harm. <b>Moderate</b>: 5–50 m, or repeated at this site. <b>High</b>: &gt;50 m, any fish kill, ongoing activity, or a safety risk.</div></div>
-        <div class="field"><label for="syncState">Has this been sent / shared yet?</label><select id="syncState"><option value="synced">Yes – shared with the team</option><option value="queued">Not yet – mark for later sharing</option></select></div>
+        
       </div>
       <label class="check"><input id="consent" type="checkbox"> <span>I consent to the use of this observation, its location and uploaded media for academic, extension and community monitoring purposes, in line with the Data Privacy Act of 2012 (RA 10173). My display name is stored with the report.</span></label>
       <div class="actions" style="margin-top:14px"><button class="btn" type="submit">Save Observation</button><button type="button" class="btn secondary" onclick="resetObsForm()">Reset</button></div>
@@ -424,14 +439,9 @@ details summary{cursor:pointer;font-size:12px;color:var(--brand);font-weight:700
    <div class="grid two">
     <div class="card">
       <h2>Users</h2>
-      <p class="small muted">Accounts on this device. Deactivated users can't sign in; their records stay.</p>
-      <form id="userForm" class="row" style="align-items:end">
-        <div class="field"><label for="newUserName">Name</label><input id="newUserName" placeholder="Full name" required></div>
-        <div class="field"><label for="newUserRole">Role</label><select id="newUserRole"></select></div>
-        <div><button class="btn" type="submit">Add user</button></div>
-      </form>
+      <p class="small muted">Everyone who creates an account appears here. Choose a role to let them take part; untick Active to block their sign-in. Records they made are kept.</p>
       <div id="userList" style="margin-top:8px"></div>
-      <div class="notice info" style="margin-top:12px"><b>Roles:</b> <i>Community Reporter</i> submits observations. <i>Student Validator</i> reviews them and adds sites. <i>Uploader (Research Team)</i> uploads and maps coral photos. <i>Faculty / Project Admin</i> manages everything. <i>LGU / MPA Contact</i> can view only.</div>
+      <div class="notice info" style="margin-top:12px"><b>Roles:</b> <i>Community Reporter</i> submits observations. <i>Student Validator</i> reviews them and adds sites. <i>Uploader (Research Team)</i> uploads and maps coral photos. <i>Faculty / Project Admin</i> manages everything. <i>LGU / MPA Contact</i> and <i>Pending approval</i> can view only.</div>
     </div>
     <div class="card">
       <h2>Project Settings</h2>
@@ -445,14 +455,9 @@ details summary{cursor:pointer;font-size:12px;color:var(--brand);font-weight:700
     </div>
     <div class="card">
       <h2>Data</h2>
-      <p class="small muted">Records live in this browser's IndexedDB. Until there is a shared server, combine phones by exporting a JSON backup on each and importing here. Backups hold coral photo details and locations but not the image files.</p>
+      <p class="small muted">All records are stored on the shared Supabase server and update live for every user. Import a JSON backup from the earlier single-phone version to bring its records in (coral photo images are not included in those backups).</p>
       <div class="actions"><button class="btn secondary" onclick="exportJSON()">Export JSON backup</button><label class="btn secondary" style="margin:0">Import / merge JSON<input type="file" accept="application/json,.json" id="importFile" class="sr-only" onchange="importJSON(this.files[0]);this.value=''"></label></div>
       <p class="tiny muted" id="storageInfo" style="margin-top:8px"></p>
-    </div>
-    <div class="card">
-      <h2>Replication Wizard</h2>
-      <p class="small muted">For a new barangay: update settings, create new site codes, clear the demo records, and keep the same standard categories and workflow.</p>
-      <div class="actions"><button class="btn warn" onclick="loadDemo()">Replace everything with demo data</button><button class="btn danger" onclick="clearData()">Clear observations and photos</button></div>
     </div>
    </div>
   </section>
@@ -468,13 +473,23 @@ details summary{cursor:pointer;font-size:12px;color:var(--brand);font-weight:700
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script>
 /* ======================= Constants ======================= */
-const STORE_KEY='db', CFGKEY='bbCfgV3', USERKEY='bbUserV4';
-const LEGACY_DB='bbRealisticV2', LEGACY_CFG='bbRealisticCfgV2';
 const $=id=>document.getElementById(id);
+/* ======================= Server connection (Supabase) ======================= */
+// The publishable key is meant to be public; row level security on the server decides who can read or change what.
+const SUPABASE_URL='https://jwspdyygfknqycismzei.supabase.co';
+const SUPABASE_KEY='sb_publishable_v5JwWm9EwaC0kqcm7782JA_YX7O681g';
+const BUCKET='media';
+let sb=null, outboxCount=0, realtimeChannel=null, reloadTimer=null, signingIn=false;
+const urlCache=new Map();
+function roleLabel(r){return r==='pending'?'Pending approval':r}
+function newId(){return Date.now()*1000+Math.floor(Math.random()*1000)}
+function isNetworkError(e){return !navigator.onLine||/fetch|network|load failed|timeout/i.test(String(e&&(e.message||e)))}
 const ROLES=['Community Reporter','Student Validator','Uploader (Research Team)','Faculty / Project Admin','LGU / MPA Contact'];
 const PERMS={
+ 'pending':{},
  'Community Reporter':{report:1},
  'Student Validator':{report:1,validate:1,sites:1,export:1},
  'Uploader (Research Team)':{report:1,upload:1,export:1},
@@ -524,15 +539,110 @@ function validLatLng(lat,lng){return lat!=null&&lng!=null&&lat>=-90&&lat<=90&&ln
 function defaultCenter(){const s=db.sites.filter(s=>s.lat!=null&&s.lng!=null);return s.length?[s.reduce((a,x)=>a+ +x.lat,0)/s.length,s.reduce((a,x)=>a+ +x.lng,0)/s.length]:[5.9,125.0]}
 
 /* ======================= Storage (IndexedDB) ======================= */
-const Store={_db:null,
- async open(){if(!('indexedDB' in window))return;this._db=await new Promise((res,rej)=>{const r=indexedDB.open('bantay-bahura',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})},
- async get(k){if(!this._db)return safeJSON(localStorage.getItem('bb_'+k));return new Promise((res,rej)=>{const q=this._db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result??null);q.onerror=()=>rej(q.error)})},
- async set(k,v){if(!this._db){localStorage.setItem('bb_'+k,JSON.stringify(v));return}return new Promise((res,rej)=>{const tx=this._db.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error)})},
- async del(k){if(!this._db){localStorage.removeItem('bb_'+k);return}return new Promise((res,rej)=>{const tx=this._db.transaction('kv','readwrite');tx.objectStore('kv').delete(k);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)})}
+/* ======================= On-phone storage: upload queue and offline snapshot ======================= */
+const Local={_db:null,
+ async open(){if(!('indexedDB' in window))return;this._db=await new Promise((res,rej)=>{const r=indexedDB.open('bantay-bahura-v5',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})},
+ async get(k){if(!this._db)return null;return new Promise((res,rej)=>{const q=this._db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result??null);q.onerror=()=>rej(q.error)})},
+ async set(k,v){if(!this._db)return;return new Promise((res,rej)=>{const tx=this._db.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error)})}
 };
-async function saveDB(){try{await Store.set(STORE_KEY,db);return true}catch(e){console.error(e);toast('Could not save ('+(e&&e.name||'storage error')+'). Export a JSON backup now.','err');return false}}
-function saveCfg(){try{localStorage.setItem(CFGKEY,JSON.stringify(cfg))}catch(e){toast('Could not save settings.','err')}}
+async function outboxGet(){try{return (await Local.get('outbox'))||[]}catch{return []}}
+async function outboxAdd(item){const ob=await outboxGet();ob.push(item);await Local.set('outbox',ob);outboxCount=ob.length;if(currentUser)renderHome()}
+async function saveSnapshot(){try{await Local.set('snapshot',{user:currentUser,db,cfg,at:new Date().toISOString()})}catch{}}
+async function uploadBlob(path,blob){
+ const {error}=await sb.storage.from(BUCKET).upload(path,blob,{contentType:blob.type||'image/jpeg',upsert:false});
+ if(error&&!/exist|duplicate/i.test(error.message))throw error;
+}
+// Saves a row (and its photos) to the server; with no signal, keeps it on the phone and uploads later.
+async function saveOrQueue(table,row,blobs={}){
+ if(navigator.onLine){
+  try{
+   for(const [path,blob] of Object.entries(blobs))await uploadBlob(path,blob);
+   const {error}=await sb.from(table).insert(row);
+   if(error)throw error;
+   return 'saved';
+  }catch(e){if(!isNetworkError(e))throw e}
+ }
+ await outboxAdd({key:newId(),table,row,blobs,queuedAt:new Date().toISOString()});
+ return 'queued';
+}
+let flushing=false;
+async function flushOutbox(){
+ if(flushing||!navigator.onLine||!currentUser||!sb)return;
+ flushing=true;let sent=0,failed=0;
+ try{
+  let ob=await outboxGet();
+  for(const item of [...ob]){
+   try{
+    for(const [path,blob] of Object.entries(item.blobs||{}))await uploadBlob(path,blob);
+    const {error}=await sb.from(item.table).upsert(item.row,{onConflict:'id',ignoreDuplicates:true});
+    if(error)throw error;
+    ob=ob.filter(x=>x.key!==item.key);await Local.set('outbox',ob);sent++;
+   }catch(e){
+    if(isNetworkError(e))break;
+    item.error=e.message||String(e);failed++;await Local.set('outbox',ob);
+   }
+  }
+  outboxCount=ob.length;
+ }finally{flushing=false}
+ if(sent){toast(`${sent} item(s) saved earlier on this phone have been uploaded.`,'ok');await reload()}
+ else if(currentUser)renderHome();
+ if(failed)toast(`${failed} queued item(s) could not be uploaded. See Settings & Users for details.`,'err');
+}
 
+/* ======================= Photos in storage ======================= */
+async function mediaURLs(paths){
+ const now=Date.now();
+ const need=[...new Set(paths.filter(p=>p&&!(urlCache.has(p)&&urlCache.get(p).exp>now)))];
+ if(need.length&&sb&&navigator.onLine){
+  try{const {data,error}=await sb.storage.from(BUCKET).createSignedUrls(need,3600);
+   if(!error&&data)data.forEach(d=>{if(d.signedUrl)urlCache.set(d.path,{url:d.signedUrl,exp:now+50*60*1000})})}catch{}
+ }
+ return paths.map(p=>p&&urlCache.has(p)?urlCache.get(p).url:PLACEHOLDER);
+}
+async function mediaURL(p){return (await mediaURLs([p]))[0]}
+async function thumbURL(id){const c=db.coral.find(x=>x.id===id);return c?mediaURL(c.thumbPath):PLACEHOLDER}
+async function hydrateMedia(root){
+ const imgs=[...(root||document).querySelectorAll('img[data-media]')];if(!imgs.length)return;
+ const urls=await mediaURLs(imgs.map(i=>i.dataset.media));
+ imgs.forEach((img,i)=>{img.src=urls[i];img.removeAttribute('data-media')});
+}
+async function compressToBlob(file,max=1280,q=0.75){
+ const img=await loadImage(file);const c=drawScaled(img,max);
+ return await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('Compression failed')),'image/jpeg',q));
+}
+
+/* ======================= Rows from the server ======================= */
+function siteFromRow(r){return {id:+r.id,code:r.code,name:r.name,lat:r.lat,lng:r.lng,desc:r.description||''}}
+function obsFromRow(r){return {id:+r.id,dt:String(r.dt).slice(0,16),observer:r.observer,siteId:+r.site_id,conditions:r.conditions,method:r.method,duration:r.duration,depth:r.depth_band,tide:r.tide,waterTemp:r.water_temp!=null?+r.water_temp:null,lat:r.lat,lng:r.lng,gpsAccuracy:r.gps_accuracy,types:r.types||[],details:r.details||{},area:r.area,severity:r.severity,severityValidated:r.severity_validated,notes:r.notes||'',status:r.status,validatorNote:r.validator_note||'',reviewedBy:r.reviewed_by_name,reviewedAt:r.reviewed_at,quality:r.quality,sync:r.sync,photoPath:r.photo_path,history:r.history||[],createdBy:r.created_by_name||'',createdById:r.created_by,createdRole:r.created_role}}
+function fixedFromRow(r){return {id:+r.id,siteId:+r.site_id,date:r.date,protocol:r.protocol,notes:r.notes||'',photoPath:r.photo_path,createdBy:r.created_by_name}}
+function coralFromRow(r){return {id:+r.id,siteId:+r.site_id,date:r.date,timeTaken:r.time_taken||'',depth:r.depth!=null?+r.depth:null,notes:r.notes||'',lat:+r.lat,lng:+r.lng,locSource:r.loc_source,gpsAccuracy:r.gps_accuracy,fileName:r.file_name,width:r.width,height:r.height,bytes:r.bytes,fullPath:r.full_path,thumbPath:r.thumb_path,uploadedBy:r.uploaded_by_name,uploadedById:r.uploaded_by,uploadedAt:r.uploaded_at,editedBy:r.edited_by_name,editedAt:r.edited_at}}
+function userFromRow(r){return {id:r.id,name:r.display_name,email:r.email,role:r.role,active:r.active}}
+async function loadAll(){
+ const q=t=>sb.from(t).select('*');
+ const [s,o,f,c,p,st]=await Promise.all([q('sites').order('code'),q('observations').order('dt',{ascending:false}),q('fixed_photos'),q('coral_photos'),q('profiles').order('created_at'),q('settings').eq('id',1).maybeSingle()]);
+ const bad=[s,o,f,c,p,st].find(x=>x.error);if(bad)throw bad.error;
+ db={sites:s.data.map(siteFromRow),observations:o.data.map(obsFromRow),photos:f.data.map(fixedFromRow),coral:c.data.map(coralFromRow),users:p.data.map(userFromRow)};
+ cfg={...DEFAULT_CFG,...((st.data&&st.data.data)||{})};
+}
+async function reload(){try{await loadAll();saveSnapshot();refreshAll()}catch(e){if(!isNetworkError(e))toast('Could not refresh: '+e.message,'err')}}
+function subscribeRealtime(){
+ if(realtimeChannel)sb.removeChannel(realtimeChannel);
+ realtimeChannel=sb.channel('bb-changes');
+ ['sites','observations','fixed_photos','coral_photos','settings','profiles'].forEach(t=>realtimeChannel.on('postgres_changes',{event:'*',schema:'public',table:t},scheduleReload));
+ realtimeChannel.subscribe();
+}
+function scheduleReload(){
+ clearTimeout(reloadTimer);
+ reloadTimer=setTimeout(async()=>{
+  try{
+   await loadAll();saveSnapshot();
+   const me=db.users.find(u=>u.id===currentUser.id);
+   if(me&&!me.active){toast('Your account was deactivated.','err');logout();return}
+   if(me&&(me.role!==currentUser.role||me.name!==currentUser.name)){const changed=me.role!==currentUser.role;currentUser.role=me.role;currentUser.name=me.name;showApp();if(changed)toast('Your role is now: '+roleLabel(me.role),'ok');return}
+   refreshAll();
+  }catch{}
+ },800);
+}
 /* ======================= Images ======================= */
 async function loadImage(blob){
  const url=URL.createObjectURL(blob);
@@ -547,13 +657,6 @@ async function compressCoral(blob){
  const full=drawScaled(img,1600),th=drawScaled(img,320);
  return {full:await toBlob(full,0.78),thumb:await toBlob(th,0.7),w:full.width,h:full.height};
 }
-async function thumbURL(id){
- if(thumbCache.has(id))return thumbCache.get(id);
- let u=PLACEHOLDER;try{const b=await Store.get('th:'+id);if(b instanceof Blob)u=URL.createObjectURL(b)}catch{}
- thumbCache.set(id,u);return u;
-}
-function dropThumb(id){const u=thumbCache.get(id);if(u&&u.startsWith('blob:'))URL.revokeObjectURL(u);thumbCache.delete(id)}
-
 /* EXIF reader: GPS + date taken from JPEG photos */
 async function readExif(file){
  try{
@@ -618,67 +721,9 @@ function coralPopup(c,thumb){
 }
 
 /* ======================= Demo data & migration ======================= */
-function defaultUsers(){return [
- {id:1,name:'Project Admin',role:'Faculty / Project Admin',active:true},
- {id:2,name:'Research Diver',role:'Uploader (Research Team)',active:true},
- {id:3,name:'Student Validator',role:'Student Validator',active:true},
- {id:4,name:'Community Reporter',role:'Community Reporter',active:true},
- {id:5,name:'LGU / MPA Contact',role:'LGU / MPA Contact',active:true}]}
-function demoDB(){
- const h=(at,by,role,from,to,note,severity)=>({at,by,role,from,to,note,severity});
- return {
- sites:[
-  {id:1,code:'KAM-01',name:'Nearshore Reef',lat:5.9402,lng:125.0512,desc:'Shallow nearshore reef; easy access; repeat-photo marker from shoreline.'},
-  {id:2,code:'KAM-02',name:'Outer Reef Edge',lat:5.9420,lng:125.0538,desc:'Outer reef edge; boat access; stronger current.'},
-  {id:3,code:'KAM-03',name:'Reef-Sand Interface',lat:5.9388,lng:125.0489,desc:'Transition zone near sandy bottom; useful for sediment observations.'},
-  {id:4,code:'KAM-04',name:'Community Fishing Ground',lat:5.9379,lng:125.0476,desc:'Commonly observed fishing area; use non-accusatory reporting.'}
- ],
- observations:[
-  {id:1001,dt:'2026-10-01T08:20',observer:'Student',siteId:1,conditions:'Clear / good visibility',method:'Snorkeling',duration:30,depth:'0.5–2 m',tide:'Low tide',waterTemp:29.5,lat:5.9402,lng:125.0512,gpsAccuracy:8,types:['Coral damage','Marine debris'],details:{'Coral damage – Damage type':'Fresh breakage / fragments','Marine debris – Debris type':'Fishing line / net'},area:'Small area (5–20 m)',severity:'Moderate',severityValidated:'Moderate',notes:'Broken branching coral fragments observed near shallow reef flat. Monofilament line entangled nearby.',status:'Validated',validatorNote:'Photo and site position consistent with field visit.',reviewedBy:'Student Validator',reviewedAt:'2026-10-01T14:00:00.000Z',quality:92,sync:'synced',createdBy:'Argie C. Mediavilla',photo:'',history:[h('2026-10-01T14:00:00.000Z','Student Validator','Student Validator','Pending','Validated','Photo and site position consistent with field visit.','Moderate')]},
-  {id:1002,dt:'2026-10-01T10:10',observer:'Fisherfolk',siteId:2,conditions:'Clear / good visibility',method:'From boat',duration:15,depth:'5–10 m',tide:'Mid / rising',waterTemp:null,lat:5.9420,lng:125.0538,gpsAccuracy:14,types:['Other unusual condition'],details:{'Other unusual condition':'Fish activity appeared lower than usual according to observer'},area:'Moderate area (20–50 m)',severity:'Low',severityValidated:null,notes:'No dead fish observed. Water clear. Needs repeat observation before interpretation.',status:'Needs Review',validatorNote:'Subjective comparison; retain as anecdotal observation only.',reviewedBy:'Student Validator',reviewedAt:'2026-10-01T15:00:00.000Z',quality:78,sync:'synced',createdBy:'Community Reporter',photo:'',history:[h('2026-10-01T15:00:00.000Z','Student Validator','Student Validator','Pending','Needs Review','Subjective comparison; retain as anecdotal observation only.','Low')]},
-  {id:1003,dt:'2026-10-02T07:30',observer:'Volunteer',siteId:3,conditions:'Rainy / reduced visibility',method:'From shore',duration:20,depth:'Unknown',tide:'High tide',waterTemp:null,lat:5.9388,lng:125.0489,gpsAccuracy:11,types:['Sedimentation','Shoreline slump / landslide sediment'],details:{'Sedimentation – Observation':'Visible sediment plume','Shoreline slump / landslide sediment – What was seen':'Landslide sediment entering water'},area:'Large area (>50 m)',severity:'High',severityValidated:'High',notes:'Turbid plume after heavy rainfall; slumped bank upslope of the site still releasing sediment. Direction appeared seaward. No fish kill seen.',status:'Validated',validatorNote:'Repeat observation requested after 24–48 h.',reviewedBy:'Project Admin',reviewedAt:'2026-10-02T12:00:00.000Z',quality:88,sync:'synced',createdBy:'Volunteer',photo:'',history:[h('2026-10-02T12:00:00.000Z','Project Admin','Faculty / Project Admin','Pending','Validated','Repeat observation requested after 24–48 h.','High')]},
-  {id:1004,dt:'2026-10-02T09:15',observer:'Student',siteId:1,conditions:'Cloudy / fair visibility',method:'Wading',duration:25,depth:'0.5–2 m',tide:'Low tide',waterTemp:null,lat:5.9402,lng:125.0512,gpsAccuracy:7,types:['Marine debris'],details:{'Marine debris – Debris type':'Mixed debris'},area:'Very localized (<5 m)',severity:'Low',severityValidated:'Low',notes:'Several plastic sachets and fishing line near same shallow area.',status:'Validated',validatorNote:'Consistent with previous site report.',reviewedBy:'Project Admin',reviewedAt:'2026-10-02T13:00:00.000Z',quality:90,sync:'synced',createdBy:'Student Volunteer',photo:'',history:[h('2026-10-02T13:00:00.000Z','Project Admin','Faculty / Project Admin','Pending','Validated','Consistent with previous site report.','Low')]},
-  {id:1005,dt:'2026-10-03T08:05',observer:'Student',siteId:1,conditions:'Clear / good visibility',method:'Snorkeling',duration:40,depth:'0.5–2 m',tide:'Mid / falling',waterTemp:30.1,lat:5.9402,lng:125.0512,gpsAccuracy:6,types:['Coral bleaching'],details:{'Coral bleaching – Extent':'<10% of observed live coral','Coral bleaching – Lightest CoralWatch score':'2'},area:'Small area (5–20 m)',severity:'Low',severityValidated:null,notes:'Pale patches noted on several colonies. Not fully white. Requires repeat check.',status:'Pending',validatorNote:'',quality:86,sync:'queued',createdBy:'Community Reporter',photo:'',history:[]},
-  {id:1006,dt:'2026-10-03T09:40',observer:'Bantay Dagat',siteId:4,conditions:'Clear / good visibility',method:'From boat',duration:15,depth:'2–5 m',tide:'Unknown',waterTemp:null,lat:5.9379,lng:125.0476,gpsAccuracy:18,types:['Suspected destructive activity','Reef or seafloor cracks'],details:{'Suspected destructive activity – Direct observation':'Abandoned gear observed','Reef or seafloor cracks – What was seen':'Collapsed reef section'},area:'Very localized (<5 m)',severity:'Moderate',severityValidated:null,notes:'Fresh breakage and abandoned line next to a collapsed reef section. Cause not confirmed; could be earthquake-related. No individual identified.',status:'Needs Review',validatorNote:'Keep wording observational; do not infer cause.',reviewedBy:'Student Validator',reviewedAt:'2026-10-03T15:00:00.000Z',quality:82,sync:'synced',createdBy:'Community Reporter',photo:'',history:[h('2026-10-03T15:00:00.000Z','Student Validator','Student Validator','Pending','Needs Review','Keep wording observational; do not infer cause.','Moderate')]}
- ],
- photos:[
-  {id:501,siteId:1,date:'2026-10-01',protocol:'Same marker and direction',notes:'Baseline after student field survey.',photo:''},
-  {id:502,siteId:1,date:'2026-10-03',protocol:'Same marker and direction',notes:'Repeat image after debris removal observation.',photo:''}
- ],
- coral:[]};
-}
-const DEMO_CORAL=[
- {site:1,dLat:.0004,dLng:.0007,date:'2026-10-01',time:'08:35',depth:3,src:'boat',notes:'Branching coral with fresh breakage at the reef-flat edge.',hue:18},
- {site:1,dLat:.0008,dLng:.0003,date:'2026-10-03',time:'08:20',depth:2.5,src:'pin',notes:'Pale patches on massive coral; repeat check requested.',hue:42},
- {site:2,dLat:.0003,dLng:.0010,date:'2026-10-05',time:'09:10',depth:8,src:'boat',notes:'Healthy table coral on the outer reef edge.',hue:8},
- {site:2,dLat:.0010,dLng:.0005,date:'2026-10-05',time:'09:25',depth:12,src:'boat',notes:'Collapsed reef section with loose rubble; cause not confirmed.',hue:330},
- {site:3,dLat:.0005,dLng:-.0004,date:'2026-10-02',time:'07:45',depth:4,src:'photo',notes:'Sediment film on coral after rainfall.',hue:48},
- {site:4,dLat:-.0004,dLng:.0006,date:'2026-10-03',time:'09:50',depth:5,src:'pin',notes:'Soft coral patch; abandoned line nearby.',hue:300}];
-async function demoImage(label,hue){
- const c=document.createElement('canvas');c.width=1200;c.height=900;const g=c.getContext('2d');
- const grd=g.createLinearGradient(0,0,0,900);grd.addColorStop(0,'hsl(195,70%,42%)');grd.addColorStop(1,'hsl(208,75%,16%)');g.fillStyle=grd;g.fillRect(0,0,1200,900);
- let seed=hue*97+13;const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
- for(let i=0;i<55;i++){g.fillStyle=`hsla(${hue+rnd()*40-20},72%,${42+rnd()*28}%,.85)`;g.beginPath();g.ellipse(rnd()*1200,430+rnd()*470,30+rnd()*110,20+rnd()*70,rnd()*3,0,Math.PI*2);g.fill()}
- g.fillStyle='rgba(255,255,255,.92)';g.font='bold 56px system-ui,sans-serif';g.fillText('DEMO PHOTO',40,90);g.font='34px system-ui,sans-serif';g.fillText(label,40,140);
- return await new Promise(r=>c.toBlob(r,'image/jpeg',.85));
-}
-async function seedDemoCoral(){
- if(!Store._db)return;
- let id=Date.now();
- for(const d of DEMO_CORAL){
-  const s=db.sites.find(x=>x.id===d.site);if(!s||s.lat==null)continue;
-  try{const raw=await demoImage(`${s.code} • ${d.depth} m`,d.hue);const {full,thumb,w,h}=await compressCoral(raw);
-   await Store.set('img:'+id,full);await Store.set('th:'+id,thumb);
-   db.coral.push({id,siteId:s.id,date:d.date,timeTaken:d.time,depth:d.depth,notes:d.notes,lat:+(s.lat+d.dLat).toFixed(6),lng:+(s.lng+d.dLng).toFixed(6),locSource:d.src,gpsAccuracy:null,fileName:'demo_'+id+'.jpg',width:w,height:h,bytes:full.size,uploadedBy:'Research Diver',uploadedAt:new Date().toISOString(),demo:true});
-   id++;
-  }catch(e){console.warn('demo coral',e)}
- }
-}
 function normalizeDB(d){
  d.sites=Array.isArray(d.sites)?d.sites:[];d.observations=Array.isArray(d.observations)?d.observations:[];d.photos=Array.isArray(d.photos)?d.photos:[];
  d.coral=Array.isArray(d.coral)?d.coral:[];
- d.users=Array.isArray(d.users)&&d.users.length?d.users:defaultUsers();
- if(!d.users.some(u=>u.active&&u.role==='Faculty / Project Admin'))d.users.push({id:Date.now(),name:'Project Admin',role:'Faculty / Project Admin',active:true});
  d.observations.forEach(o=>{
   o.types=Array.isArray(o.types)?o.types:[];o.history=Array.isArray(o.history)?o.history:[];
   const nd={};Object.entries(o.details||{}).forEach(([k,v])=>{
@@ -690,49 +735,95 @@ function normalizeDB(d){
  });
  return d;
 }
-
 /* ======================= Accounts ======================= */
-function renderLogin(){
- const act=db.users.filter(u=>u.active);
- $('loginUser').innerHTML=ROLES.map(r=>{const us=act.filter(u=>u.role===r);return us.length?`<optgroup label="${esc(r)}">${us.map(u=>`<option value="${u.id}">${esc(u.name)}</option>`).join('')}</optgroup>`:''}).join('');
+/* ======================= Sign-in ======================= */
+function authMode(mode){$('signInForm').hidden=mode!=='signin';$('signUpForm').hidden=mode!=='signup';authMsg('')}
+function authMsg(text,type='info'){const el=$('authMsg');el.hidden=!text;el.className='notice '+type;el.textContent=text}
+function showLogin(msg){
+ $('loginView').hidden=false;$('appView').hidden=true;$('userChip').hidden=true;$('mobileNav').hidden=true;
+ authMode('signin');if(msg)authMsg(msg,'alert');
 }
-function login(){const u=db.users.find(x=>String(x.id)===$('loginUser').value&&x.active);if(!u){toast('Choose an account.','err');return}currentUser={id:u.id,name:u.name,role:u.role};sessionStorage.setItem(USERKEY,JSON.stringify({id:u.id}));showApp()}
-function logout(){sessionStorage.removeItem(USERKEY);currentUser=null;clearPending();showLogin()}
-function showLogin(){renderLogin();$('loginView').hidden=false;$('appView').hidden=true;$('userChip').hidden=true;$('mobileNav').hidden=true}
+async function signIn(e){
+ e.preventDefault();if(!sb)return;
+ const btn=e.submitter||$('signInForm').querySelector('[type=submit]');btn.disabled=true;
+ const {error}=await sb.auth.signInWithPassword({email:$('siEmail').value.trim(),password:$('siPassword').value});
+ btn.disabled=false;
+ if(error)authMsg(/confirm/i.test(error.message)?'Please confirm your email first: open the link we sent you, then sign in.':error.message,'alert');
+ else $('siPassword').value='';
+}
+async function signUp(e){
+ e.preventDefault();if(!sb)return;
+ const name=$('suName').value.trim(),email=$('suEmail').value.trim(),pw=$('suPassword').value;
+ if(!name){authMsg('Enter your name.','alert');return}
+ if(pw.length<8){authMsg('Use a password of at least 8 characters.','alert');return}
+ if(!$('suConsent').checked){authMsg('Please tick the consent box to create an account.','alert');return}
+ const btn=e.submitter||$('signUpForm').querySelector('[type=submit]');btn.disabled=true;
+ const {data,error}=await sb.auth.signUp({email,password:pw,options:{data:{display_name:name},emailRedirectTo:location.origin+location.pathname}});
+ btn.disabled=false;
+ if(error){authMsg(error.message,'alert');return}
+ $('suPassword').value='';
+ if(!data.session){authMode('signin');$('siEmail').value=email;authMsg('Account created. Check your email for a confirmation link, then sign in here.','info')}
+}
+async function forgotPassword(){
+ const email=$('siEmail').value.trim();
+ if(!email){authMsg('Type your email above first, then tap "Forgot password?" again.','alert');return}
+ const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+ authMsg(error?error.message:'If that email has an account, a password reset link is on its way.',error?'alert':'info');
+}
+function showPasswordReset(){
+ showModal(`<h2 style="margin-top:0">Set a new password</h2><div class="field"><label for="newPw">New password (at least 8 characters)</label><input id="newPw" type="password" autocomplete="new-password"></div><div class="actions"><button class="btn" onclick="saveNewPassword()">Save password</button><button class="btn secondary" onclick="closeModal()">Cancel</button></div>`);
+}
+async function saveNewPassword(){
+ const pw=$('newPw').value;if(pw.length<8){toast('Use at least 8 characters.','err');return}
+ const {error}=await sb.auth.updateUser({password:pw});
+ if(error){toast(error.message,'err');return}
+ closeModal();toast('Password updated.','ok');
+}
+async function logout(){
+ if(realtimeChannel){sb.removeChannel(realtimeChannel);realtimeChannel=null}
+ currentUser=null;clearPending();
+ try{await Local.set('snapshot',null)}catch{}
+ await sb.auth.signOut();showLogin();
+}
+async function afterSignIn(session){
+ if(signingIn)return;signingIn=true;
+ try{
+  const {data:prof,error}=await sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle();
+  if(error)throw error;
+  if(!prof){showLogin('Your account is still being set up. Please try again in a moment.');return}
+  if(!prof.active){await sb.auth.signOut();showLogin('Your account has been deactivated. Please contact the project admin.');return}
+  currentUser={id:prof.id,name:prof.display_name,role:prof.role,email:prof.email};
+  await loadAll();await saveSnapshot();
+ }catch(e){
+  const snap=await Local.get('snapshot').catch(()=>null);
+  if(snap&&snap.user&&snap.user.id===session.user.id){currentUser=snap.user;db=snap.db;cfg=snap.cfg;toast('No connection: showing the data last saved on this phone.')}
+  else{signingIn=false;showLogin('Could not reach the server. Check your connection and try again.');return}
+ }finally{signingIn=false}
+ showApp();subscribeRealtime();flushOutbox();
+}
+function showApp(){
+ $('loginView').hidden=true;$('appView').hidden=false;$('userChip').hidden=false;$('mobileNav').hidden=false;
+ $('userRoleText').textContent=currentUser.name+' • '+roleLabel(currentUser.role);
+ $('pendingBanner').hidden=currentUser.role!=='pending';
+ applyPerms();refreshAll();go('home');
+}
+async function updateUser(id,field,value){
+ if(!can('admin'))return;
+ if(id===currentUser.id&&(field==='active'&&!value||field==='role'&&value!=='Faculty / Project Admin')){toast('You cannot remove your own admin access.','err');renderUsers();return}
+ const {error}=await sb.from('profiles').update({[field]:value}).eq('id',id);
+ if(error){toast(error.message,'err');renderUsers();return}
+ toast('User updated.','ok');await reload();
+}
+function renderUsers(){
+ const opts=['pending',...ROLES];
+ const pendingN=db.users.filter(u=>u.role==='pending'&&u.active).length;
+ $('userList').innerHTML=(pendingN?`<div class="notice" style="margin-bottom:10px"><b>${pendingN} account(s) waiting for approval.</b> Choose a role to let them take part.</div>`:'')+
+ `<table><tr><th>Name</th><th>Role</th><th>Active</th></tr>${db.users.map(u=>`<tr><td>${esc(u.name)}${u.id===currentUser.id?' <span class="tiny muted">(you)</span>':''}<div class="tiny muted">${esc(u.email||'')}</div></td><td><select aria-label="Role for ${esc(u.name)}" onchange="updateUser('${u.id}','role',this.value)">${opts.map(r=>`<option value="${esc(r)}" ${u.role===r?'selected':''}>${esc(roleLabel(r))}</option>`).join('')}</select></td><td><input type="checkbox" aria-label="Active" style="width:auto" ${u.active?'checked':''} onchange="updateUser('${u.id}','active',this.checked)"></td></tr>`).join('')}</table>`;
+}
 function applyPerms(){
  document.querySelectorAll('[data-perm]').forEach(e=>e.hidden=!can(e.dataset.perm));
  document.querySelectorAll('[data-noperm]').forEach(e=>e.hidden=can(e.dataset.noperm));
 }
-function showApp(){
- $('loginView').hidden=true;$('appView').hidden=false;$('userChip').hidden=false;$('mobileNav').hidden=false;
- $('userRoleText').textContent=currentUser.name+' • '+currentUser.role;
- applyPerms();refreshAll();go('home');
-}
-async function addUser(e){
- e.preventDefault();if(!can('admin'))return;
- const name=$('newUserName').value.trim(),role=$('newUserRole').value;
- if(!name){toast('Enter a name.','err');return}
- if(db.users.some(u=>u.name.toLowerCase()===name.toLowerCase())){toast('A user with that name already exists.','err');return}
- db.users.push({id:Date.now(),name,role,active:true});
- if(!await saveDB()){db.users.pop();return}
- e.target.reset();renderUsers();toast('User '+name+' added.','ok');
-}
-async function updateUser(id,field,value){
- if(!can('admin'))return;const u=db.users.find(x=>x.id===id);if(!u)return;
- if(id===currentUser.id&&(field==='active'&&!value||field==='role'&&value!=='Faculty / Project Admin')){toast('You cannot remove your own admin access.','err');renderUsers();return}
- const prev=u[field];u[field]=value;
- if(!await saveDB()){u[field]=prev}renderUsers();
-}
-async function deleteUser(id){
- if(!can('admin'))return;if(id===currentUser.id){toast('You cannot delete your own account.','err');return}
- const u=db.users.find(x=>x.id===id);if(!u||!confirm(`Delete the account "${u.name}"? Their records stay. To keep the account but block sign-in, untick "Active" instead.`))return;
- const prev=db.users;db.users=db.users.filter(x=>x.id!==id);if(!await saveDB())db.users=prev;renderUsers();
-}
-function renderUsers(){
- $('newUserRole').innerHTML=ROLES.map(r=>`<option>${esc(r)}</option>`).join('');
- $('userList').innerHTML=`<table><tr><th>Name</th><th>Role</th><th>Active</th><th></th></tr>${db.users.map(u=>`<tr><td>${esc(u.name)}${u.id===currentUser.id?' <span class="tiny muted">(you)</span>':''}</td><td><select aria-label="Role for ${esc(u.name)}" onchange="updateUser(${u.id},'role',this.value)">${ROLES.map(r=>`<option ${u.role===r?'selected':''}>${esc(r)}</option>`).join('')}</select></td><td><input type="checkbox" aria-label="Active" style="width:auto" ${u.active?'checked':''} onchange="updateUser(${u.id},'active',this.checked)"></td><td><button class="btn secondary" style="padding:6px 8px" onclick="deleteUser(${u.id})" aria-label="Delete ${esc(u.name)}">Delete</button></td></tr>`).join('')}</table>`;
-}
-
 /* ======================= Navigation ======================= */
 function go(v){
  if(v==='settings'&&!can('admin')){toast('Settings are for the project admin.','err');return}
@@ -750,7 +841,6 @@ function toggleMore(){const open=$('sidebar').classList.toggle('open');$('moreBt
 /* ======================= Coral photo upload ======================= */
 async function addPendingFiles(files){
  if(!can('upload'))return;
- if(!Store._db){toast('This browser cannot store photos (IndexedDB unavailable).','err');return}
  const list=[...(files||[])].filter(f=>f.type.startsWith('image/')||/\.(jpe?g|png|webp|heic|heif)$/i.test(f.name));
  if(!list.length)return;
  for(const f of list){
@@ -835,32 +925,29 @@ async function saveCoralBatch(){
  const items=[];
  for(const p of pending){const raw=p.depth!==''?p.depth:$('cDepth').value;const depth=raw===''?null:+raw;
   if(depth!=null&&(isNaN(depth)||depth<0||depth>100)){toast(`Depth for ${p.file.name} must be 0–100 m.`,'err');return}items.push({p,depth})}
- const btn=$('saveCoralBtn');btn.disabled=true;const created=[];
+ const btn=$('saveCoralBtn');btn.disabled=true;let saved=0,queued=0;const savedIds=[];
  try{
-  let id=Date.now();
   for(let i=0;i<items.length;i++){
-   const {p,depth}=items[i];$('saveProgress').textContent=`Compressing and saving ${i+1} of ${items.length}…`;
-   while(db.coral.some(c=>c.id===id)||created.includes(id))id++;
+   const {p,depth}=items[i];$('saveProgress').textContent=`Compressing and uploading ${i+1} of ${items.length}…`;
    let comp;try{comp=await compressCoral(p.file)}catch(e){toast(`${p.file.name} could not be read (unsupported format?). Skipped.`,'err');continue}
-   await Store.set('img:'+id,comp.full);await Store.set('th:'+id,comp.thumb);created.push(id);
+   const id=newId(),full=`coral/${id}/full.jpg`,thumb=`coral/${id}/thumb.jpg`;
    const dt=splitExifDate(p.exif.dateTaken);
-   db.coral.push({id,siteId,date,timeTaken:dt&&dt.date===date?dt.time:'',depth,notes:$('cNotes').value.trim(),lat:p.lat,lng:p.lng,locSource:p.src,gpsAccuracy:p.acc,
-    fileName:p.file.name,width:comp.w,height:comp.h,bytes:comp.full.size,uploadedBy:currentUser.name,uploadedAt:new Date().toISOString()});
-   id++;
+   const row={id,site_id:siteId,date,time_taken:dt&&dt.date===date?dt.time:null,depth,notes:$('cNotes').value.trim(),lat:p.lat,lng:p.lng,loc_source:p.src,gps_accuracy:p.acc,file_name:p.file.name,width:comp.w,height:comp.h,bytes:comp.full.size,full_path:full,thumb_path:thumb,uploaded_by:currentUser.id,uploaded_by_name:currentUser.name};
+   const r=await saveOrQueue('coral_photos',row,{[full]:comp.full,[thumb]:comp.thumb});
+   if(r==='queued')queued++;else{saved++;savedIds.push(id)}
+   removePendingSilently(p.key);
   }
-  if(!created.length){$('saveProgress').textContent='';return}
-  if(!await saveDB())throw new Error('save failed');
-  const n=created.length;clearPending();clearCoralFilters(false);refreshAll();
-  toast(`${n} coral photo(s) saved and mapped.`,'ok');
-  await renderCoral();if(coralMap)coralMap.fitBounds(db.coral.filter(c=>created.includes(c.id)).map(c=>[c.lat,c.lng]),{padding:[60,60],maxZoom:18});
-  $('coralMap').scrollIntoView({behavior:'smooth',block:'center'});
+  clearPending();clearCoralFilters(false);
+  if(saved)await reload();
+  toast(queued?`${saved} photo(s) uploaded; ${queued} kept on this phone until there is signal.`:`${saved} coral photo(s) saved and mapped.`,'ok');
+  if(saved){await renderCoral();if(coralMap){const pts=db.coral.filter(c=>savedIds.includes(c.id)).map(c=>[c.lat,c.lng]);if(pts.length)coralMap.fitBounds(pts,{padding:[60,60],maxZoom:18})}$('coralMap').scrollIntoView({behavior:'smooth',block:'center'})}
  }catch(e){
-  console.error(e);db.coral=db.coral.filter(c=>!created.includes(c.id));
-  for(const id of created){await Store.del('img:'+id).catch(()=>{});await Store.del('th:'+id).catch(()=>{})}
-  $('saveProgress').textContent='';toast('Saving failed; nothing was saved. Free up storage and try again.','err');
+  console.error(e);$('saveProgress').textContent='';renderPending();
+  toast('Saving stopped: '+(e.message||e)+'. Photos already uploaded are kept; the rest are still listed.','err');
+  if(saved)reload();
  }finally{btn.disabled=false}
 }
-
+function removePendingSilently(key){const p=pending.find(x=>x.key===key);if(p)URL.revokeObjectURL(p.thumbUrl);pending=pending.filter(x=>x.key!==key)}
 /* ======================= Coral map, gallery, viewer ======================= */
 function coralFiltered(){
  const site=$('fSite').value,from=$('fFrom').value,to=$('fTo').value,dmin=numOrNull($('fDmin').value),dmax=numOrNull($('fDmax').value);
@@ -871,7 +958,7 @@ function clearCoralFilters(render){['fFrom','fTo','fDmin','fDmax'].forEach(id=>$
 async function renderCoral(){
  const list=coralFiltered(),token=++coralToken;
  $('coralCount').textContent=`${list.length} of ${db.coral.length} photo(s) shown`;
- const thumbs=await Promise.all(list.map(c=>thumbURL(c.id)));
+ const thumbs=await mediaURLs(list.map(c=>c.thumbPath));
  if(token!==coralToken)return;
  $('gallery').innerHTML=list.length?list.map((c,i)=>{const s=siteById(c.siteId);return `<button type="button" class="gcard" onclick="openPhoto(${c.id})"><img src="${esc(thumbs[i])}" alt="Coral photo ${esc(s.code)} ${esc(c.date)}" loading="lazy"><div class="meta"><b>${esc(s.code)}</b> • ${fmtD(c.date)}<br>${c.depth!=null?esc(c.depth)+' m':'depth not set'}${c.demo?' • demo':''}</div></button>`}).join(''):'<div class="muted">No coral photos match these filters.</div>';
  if(!$('coral').classList.contains('active'))return;
@@ -900,13 +987,12 @@ function escClose(e){if(e.key==='Escape')closeModal()}
 function closeModal(){const m=$('modal');if(m)m.remove();document.removeEventListener('keydown',escClose);if(modalCleanup){modalCleanup();modalCleanup=null}}
 async function openPhoto(id){
  const c=db.coral.find(x=>x.id===id);if(!c)return;const s=siteById(c.siteId);
- let url=null;try{const b=await Store.get('img:'+id);if(b instanceof Blob)url=URL.createObjectURL(b)}catch{}
+ let url=c.fullPath?await mediaURL(c.fullPath):null;if(url===PLACEHOLDER)url=null;
  const rows=[['Site',`${s.code} • ${s.name}`],['Date',fmtD(c.date)+(c.timeTaken?' '+c.timeTaken:'')],['Depth',c.depth!=null?c.depth+' m':'Not set'],['Coordinates',`${(+c.lat).toFixed(6)}, ${(+c.lng).toFixed(6)}`],['Location from',(LOC_LABEL[c.locSource]||c.locSource||'')+(c.gpsAccuracy?' (±'+c.gpsAccuracy+' m)':'')],['Notes',c.notes||'—'],['Uploaded by',`${c.uploadedBy||''}, ${fmtDT(c.uploadedAt)}`],['File',`${c.fileName||''}${c.bytes?' • '+Math.round(c.bytes/1024)+' KB':''}${c.width?' • '+c.width+'×'+c.height:''}`]];
  showModal(`<div class="item-head"><h2 style="margin:0">${esc(s.code)} • ${fmtD(c.date)}</h2><button class="btn secondary" onclick="closeModal()" aria-label="Close">✕</button></div>
-  ${url?`<img class="modal-img" src="${url}" alt="Coral photo at ${esc(s.code)}" style="margin-top:10px">`:'<div class="notice" style="margin-top:10px">The image file is not on this device (for example, it came from an imported backup).</div>'}
+  ${url?`<img class="modal-img" src="${esc(url)}" alt="Coral photo at ${esc(s.code)}" style="margin-top:10px">`:'<div class="notice" style="margin-top:10px">The image is not available right now (no connection, or this entry was imported without its photo).</div>'}
   <table class="detailtbl" style="margin-top:10px">${rows.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table>
-  <div class="actions" style="margin-top:12px"><a class="btn" href="${gmapsDir(c.lat,c.lng)}" target="_blank" rel="noopener">Open in Google Maps</a><button class="btn secondary" onclick="showOnMap(${c.id})">Show on map</button>${url?`<a class="btn secondary" href="${url}" download="${esc(s.code)}_${esc(c.date)}_${c.id}.jpg">Download photo</a>`:''}${can('admin')?`<button class="btn secondary" onclick="editCoral(${c.id})">Edit</button><button class="btn danger" onclick="deleteCoral(${c.id})">Delete</button>`:''}</div>`,
-  ()=>{if(url)URL.revokeObjectURL(url)});
+  <div class="actions" style="margin-top:12px"><a class="btn" href="${gmapsDir(c.lat,c.lng)}" target="_blank" rel="noopener">Open in Google Maps</a><button class="btn secondary" onclick="showOnMap(${c.id})">Show on map</button>${url?`<a class="btn secondary" href="${esc(url)}" target="_blank" rel="noopener">Open full size</a>`:''}${can('admin')?`<button class="btn secondary" onclick="editCoral(${c.id})">Edit</button><button class="btn danger" onclick="deleteCoral(${c.id})">Delete</button>`:''}</div>`);
 }
 async function showOnMap(id){
  closeModal();const c=db.coral.find(x=>x.id===id);if(!c)return;clearCoralFilters(false);
@@ -929,19 +1015,21 @@ async function saveCoralEdit(id){
  if(!validLatLng(lat,lng)){toast('Enter valid coordinates.','err');return}
  if(depth!=null&&(isNaN(depth)||depth<0||depth>100)){toast('Depth must be 0–100 m.','err');return}
  if(!$('eDate').value){toast('Enter the date.','err');return}
- const prev={...c};const moved=lat!==c.lat||lng!==c.lng;
- Object.assign(c,{siteId:+$('eSite').value,date:$('eDate').value,timeTaken:$('eTime').value,depth,lat,lng,notes:$('eNotes').value.trim(),editedBy:currentUser.name,editedAt:new Date().toISOString()});
- if(moved)c.locSource='pin';
- if(!await saveDB()){Object.assign(c,prev);return}
- closeModal();refreshAll();toast('Entry updated.','ok');
+ const moved=lat!==c.lat||lng!==c.lng;
+ const upd={site_id:+$('eSite').value,date:$('eDate').value,time_taken:$('eTime').value||null,depth,lat,lng,notes:$('eNotes').value.trim(),edited_by_name:currentUser.name,edited_at:new Date().toISOString()};
+ if(moved)upd.loc_source='pin';
+ const {error}=await sb.from('coral_photos').update(upd).eq('id',id);
+ if(error){toast(error.message,'err');return}
+ closeModal();toast('Entry updated.','ok');await reload();
 }
 async function deleteCoral(id){
  if(!can('admin'))return;const c=db.coral.find(x=>x.id===id);if(!c)return;
  if(!confirm(`Delete this coral photo (${siteById(c.siteId).code}, ${c.date}) and its image? This cannot be undone.`))return;
- const prev=db.coral;db.coral=db.coral.filter(x=>x.id!==id);
- if(!await saveDB()){db.coral=prev;return}
- await Store.del('img:'+id).catch(()=>{});await Store.del('th:'+id).catch(()=>{});dropThumb(id);
- closeModal();refreshAll();toast('Photo deleted.','ok');
+ const {error}=await sb.from('coral_photos').delete().eq('id',id);
+ if(error){toast(error.message,'err');return}
+ const paths=[c.fullPath,c.thumbPath].filter(Boolean);
+ if(paths.length)await sb.storage.from(BUCKET).remove(paths);
+ closeModal();toast('Photo deleted.','ok');await reload();
 }
 function xmlEsc(s){return String(s??'').replace(/[<>&'"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;',"'":'&apos;','"':'&quot;'}[c]))}
 function exportKML(){
@@ -1023,19 +1111,17 @@ async function submitObservation(e){
  const btn=e.submitter||$('obsForm').querySelector('[type=submit]');btn.disabled=true;
  try{
   const details={};document.querySelectorAll('#detailPanel [data-detail]').forEach(x=>{if(x.value)details[x.dataset.detail]=x.value});
-  let photo='';try{photo=await compressImage($('obsPhoto').files[0])}catch(err){toast('Photo could not be read; saving without it.','err')}
-  const o={id:Date.now(),dt:$('obsDT').value,observer:$('obsType').value,siteId:+$('obsSite').value,conditions:$('conditions').value,
-   method:$('method').value,duration:numOrNull($('duration').value),depth:$('depth').value,tide:$('tide').value,waterTemp:numOrNull($('waterTemp').value),
-   lat,lng,gpsAccuracy:lat!=null?gpsAccuracy:null,types,details,area:$('areaBand').value,severity:$('severity').value,severityValidated:null,
-   notes:$('obsNotes').value.trim(),status:'Pending',validatorNote:'',quality:updateQuality(),sync:$('syncState').value,
-   createdBy:currentUser.name,createdRole:currentUser.role,photo,history:[]};
-  db.observations.unshift(o);
-  if(!await saveDB()){db.observations.shift();return}
-  const queued=o.sync==='queued';resetObsForm();refreshAll();
-  toast(queued?'Saved. Marked as not yet shared.':'Observation saved.','ok');go('observations');
- }finally{btn.disabled=false}
+  const id=newId();let photo_path=null;const blobs={};
+  const f=$('obsPhoto').files[0];
+  if(f){try{const b=await compressToBlob(f,1280,0.75);photo_path=`obs/${id}.jpg`;blobs[photo_path]=b}catch(err){toast('Photo could not be read; saving without it.','err')}}
+  const row={id,dt:$('obsDT').value,observer:$('obsType').value,site_id:+$('obsSite').value,conditions:$('conditions').value,method:$('method').value,duration:numOrNull($('duration').value),depth_band:$('depth').value,tide:$('tide').value,water_temp:numOrNull($('waterTemp').value),lat,lng,gps_accuracy:lat!=null?gpsAccuracy:null,types,details,area:$('areaBand').value,severity:$('severity').value,notes:$('obsNotes').value.trim(),quality:updateQuality(),sync:'synced',photo_path,created_by:currentUser.id,created_by_name:currentUser.name,created_role:currentUser.role};
+  const r=await saveOrQueue('observations',row,blobs);
+  resetObsForm();
+  if(r==='queued')toast('No connection: saved on this phone. It will upload automatically when there is signal.','ok');
+  else{toast('Observation saved.','ok');await reload()}
+  go('observations');
+ }catch(err){toast('Could not save: '+(err.message||err),'err')}finally{btn.disabled=false}
 }
-
 /* ======================= Observation log ======================= */
 function statusBadge(s){const c=s==='Validated'?'b-valid':s==='Rejected'?'b-reject':s==='Needs Review'?'b-review':'b-pending';return `<span class="badge ${c}">${esc(s)}</span>`}
 function sevBadge(s){return `<span class="badge ${s==='High'?'b-high':s==='Moderate'?'b-mod':'b-low'}">${esc(s)}</span>`}
@@ -1048,7 +1134,7 @@ function detailTable(o){
 }
 function validationPanel(o){
  if(!can('validate'))return '';
- if(o.createdBy===currentUser.name)return `<div class="tiny muted" style="margin-top:8px">You submitted this report, so another validator needs to review it.</div>`;
+ if(o.createdById&&o.createdById===currentUser.id)return `<div class="tiny muted" style="margin-top:8px">You submitted this report, so another validator needs to review it.</div>`;
  return `<div class="vpanel"><div class="row"><div class="field"><label for="vs-${o.id}">Validated severity</label><select id="vs-${o.id}">${['Low','Moderate','High'].map(s=>`<option ${sevFinal(o)===s?'selected':''}>${s}</option>`).join('')}</select></div><div class="field"><label for="vn-${o.id}">Validator note (required to reject)</label><input id="vn-${o.id}" value="${esc(o.validatorNote)}"></div></div><div class="actions"><button class="btn secondary" onclick="setStatus(${o.id},'Validated')">Validate</button><button class="btn secondary" onclick="setStatus(${o.id},'Needs Review')">Needs review</button><button class="btn danger" onclick="setStatus(${o.id},'Rejected')">Reject</button></div></div>`;
 }
 function renderObservations(){
@@ -1061,23 +1147,20 @@ function renderObservations(){
   <details><summary>Details and effort</summary>${detailTable(o)}</details>
   <div class="tiny muted" style="margin-top:7px">Completeness ${o.quality}% • ${o.sync==='queued'?'Not yet shared':'Shared'}${o.gpsAccuracy?' • GPS ±'+o.gpsAccuracy+' m':o.lat!=null?' • manual coordinates':''}${sevChanged?' • reporter said '+esc(o.severity):''}</div>
   ${o.validatorNote?`<div class="notice" style="margin-top:8px"><b>Validator note:</b> ${esc(o.validatorNote)}${o.reviewedBy?` <span class="muted">(${esc(o.reviewedBy)}, ${fmtDT(o.reviewedAt)})</span>`:''}</div>`:''}
-  ${o.photo?`<img src="${esc(o.photo)}" alt="Photo evidence for ${esc(s.code)}" style="max-width:220px;max-height:150px;object-fit:cover;border-radius:11px;margin-top:8px">`:''}
+  ${o.photoPath?`<img data-media="${esc(o.photoPath)}" src="${PLACEHOLDER}" alt="Photo evidence for ${esc(s.code)}" style="max-width:220px;max-height:150px;object-fit:cover;border-radius:11px;margin-top:8px">`:''}
   ${o.history.length?`<details><summary>Review history (${o.history.length})</summary><table style="margin-top:6px">${o.history.map(h=>`<tr><td>${fmtDT(h.at)}</td><td>${esc(h.by)}</td><td>${esc(h.from)} → ${esc(h.to)}${h.severity?' • '+esc(h.severity):''}</td><td>${esc(h.note)}</td></tr>`).join('')}</table></details>`:''}
   ${validationPanel(o)}</div>`}).join(''):'<div class="muted">No matching reports.</div>';
 }
 async function setStatus(id,status){
  if(!can('validate'))return;
  const o=db.observations.find(x=>x.id===id);if(!o)return;
- if(o.createdBy===currentUser.name){toast('You cannot review your own report.','err');return}
+ if(o.createdById===currentUser.id){toast('You cannot review your own report.','err');return}
  const note=$('vn-'+id).value.trim(),sev=$('vs-'+id).value;
  if(status==='Rejected'&&!note){toast('Add a reason in the validator note before rejecting.','err');$('vn-'+id).focus();return}
- const at=new Date().toISOString(),prev=JSON.parse(JSON.stringify(o));
- o.history.push({at,by:currentUser.name,role:currentUser.role,from:o.status,to:status,note,severity:sev});
- Object.assign(o,{status,validatorNote:note,severityValidated:status==='Rejected'?null:sev,reviewedBy:currentUser.name,reviewedAt:at});
- if(!await saveDB()){Object.assign(o,prev);return}
- refreshAll();toast('Marked as '+status+'.','ok');
+ const {error}=await sb.rpc('bb_validate_observation',{p_id:id,p_status:status,p_note:note,p_severity:sev});
+ if(error){toast(error.message,'err');return}
+ toast('Marked as '+status+'.','ok');await reload();
 }
-
 /* ======================= Sites ======================= */
 async function submitSite(e){
  e.preventDefault();if(!can('sites'))return;
@@ -1086,11 +1169,10 @@ async function submitSite(e){
  if(db.sites.some(s=>s.code.toUpperCase()===code&&s.id!==editingSiteId)){toast('Site code '+code+' already exists.','err');return}
  const lat=numOrNull($('siteLat').value),lng=numOrNull($('siteLng').value);
  if((lat!=null||lng!=null)&&!validLatLng(lat,lng)){toast('Coordinates are incomplete or out of range.','err');return}
- const prev=JSON.stringify(db.sites);
- if(editingSiteId){const s=db.sites.find(x=>x.id===editingSiteId);Object.assign(s,{code,name,lat,lng,desc:$('siteDesc').value.trim()})}
- else db.sites.push({id:Date.now(),code,name,lat,lng,desc:$('siteDesc').value.trim()});
- if(!await saveDB()){db.sites=JSON.parse(prev);return}
- toast(editingSiteId?'Site '+code+' updated.':'Site '+code+' added.','ok');cancelSiteEdit();refreshAll();
+ const row={code,name,lat,lng,description:$('siteDesc').value.trim()};
+ const {error}=editingSiteId?await sb.from('sites').update(row).eq('id',editingSiteId):await sb.from('sites').insert({id:newId(),...row});
+ if(error){toast(error.message,'err');return}
+ toast(editingSiteId?'Site '+code+' updated.':'Site '+code+' added.','ok');cancelSiteEdit();await reload();
 }
 function editSite(id){
  if(!can('admin'))return;const s=db.sites.find(x=>x.id===id);if(!s)return;editingSiteId=id;
@@ -1103,7 +1185,9 @@ async function deleteSite(id){
  const n=db.observations.filter(o=>o.siteId===id).length+db.photos.filter(p=>p.siteId===id).length+db.coral.filter(c=>c.siteId===id).length;
  if(n){toast(`${s.code} has ${n} record(s) linked to it. Move or delete those first.`,'err');return}
  if(!confirm(`Delete site ${s.code}?`))return;
- const prev=db.sites;db.sites=db.sites.filter(x=>x.id!==id);if(!await saveDB()){db.sites=prev;return}refreshAll();toast('Site deleted.','ok');
+ const {error}=await sb.from('sites').delete().eq('id',id);
+ if(error){toast(error.message,'err');return}
+ toast('Site deleted.','ok');await reload();
 }
 function renderSites(){
  $('siteList').innerHTML=db.sites.map(s=>{const n=db.observations.filter(o=>o.siteId===s.id).length,nc=db.coral.filter(c=>c.siteId===s.id).length;
@@ -1117,14 +1201,19 @@ function populateSites(){
 /* ======================= Fixed-point photos ======================= */
 async function addPhoto(e){
  e.preventDefault();if(!can('report'))return;if(!$('photoSite').value){toast('Register a site first.','err');return}
- let photo='';try{photo=await compressImage($('fpPhoto').files[0])}catch(err){toast('Photo could not be read.','err');return}
- db.photos.push({id:Date.now(),siteId:+$('photoSite').value,date:$('photoDate').value,protocol:$('photoProtocol').value,notes:$('photoNotes').value.trim(),photo,createdBy:currentUser.name});
- if(!await saveDB()){db.photos.pop();return}
- e.target.reset();$('photoDate').value=todayLocal();refreshAll();toast('Photo record added.','ok');
+ const id=newId();let photo_path=null;const blobs={};
+ const f=$('fpPhoto').files[0];
+ if(f){try{const b=await compressToBlob(f,1600,0.78);photo_path=`fixed/${id}.jpg`;blobs[photo_path]=b}catch(err){toast('Photo could not be read.','err');return}}
+ const row={id,site_id:+$('photoSite').value,date:$('photoDate').value,protocol:$('photoProtocol').value,notes:$('photoNotes').value.trim(),photo_path,created_by:currentUser.id,created_by_name:currentUser.name};
+ try{
+  const r=await saveOrQueue('fixed_photos',row,blobs);
+  e.target.reset();$('photoDate').value=todayLocal();
+  if(r==='queued')toast('No connection: saved on this phone and will upload later.','ok');else{toast('Photo record added.','ok');await reload()}
+ }catch(err){toast('Could not save: '+(err.message||err),'err')}
 }
 function renderPhotos(){
  const groups={};db.photos.forEach(p=>(groups[p.siteId]??=[]).push(p));
- $('photoHistory').innerHTML=Object.entries(groups).map(([sid,arr])=>{const s=siteById(+sid);return `<div class="item"><b>${esc(s.code)} • ${esc(s.name)}</b><div class="tiny muted">${arr.length} photo record(s)</div>${[...arr].sort((a,b)=>String(a.date).localeCompare(String(b.date))).map(p=>`<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border)"><b>${fmtD(p.date)}</b> • <span class="tiny">${esc(p.protocol)}</span><div class="small muted">${esc(p.notes||'')}</div>${p.photo?`<img src="${esc(p.photo)}" alt="Fixed-point photo ${esc(s.code)} ${esc(p.date)}" style="max-width:180px;max-height:120px;object-fit:cover;border-radius:10px;margin-top:6px">`:''}</div>`).join('')}</div>`}).join('')||'<div class="muted">No fixed-point photo records yet.</div>';
+ $('photoHistory').innerHTML=Object.entries(groups).map(([sid,arr])=>{const s=siteById(+sid);return `<div class="item"><b>${esc(s.code)} • ${esc(s.name)}</b><div class="tiny muted">${arr.length} photo record(s)</div>${[...arr].sort((a,b)=>String(a.date).localeCompare(String(b.date))).map(p=>`<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border)"><b>${fmtD(p.date)}</b> • <span class="tiny">${esc(p.protocol)}</span><div class="small muted">${esc(p.notes||'')}</div>${p.photoPath?`<img data-media="${esc(p.photoPath)}" src="${PLACEHOLDER}" alt="Fixed-point photo ${esc(s.code)} ${esc(p.date)}" style="max-width:180px;max-height:120px;object-fit:cover;border-radius:10px;margin-top:6px">`:''}</div>`).join('')}</div>`}).join('')||'<div class="muted">No fixed-point photo records yet.</div>';
 }
 
 /* ======================= Analysis & observation map ======================= */
@@ -1169,7 +1258,7 @@ async function renderMap(){
  db.coral.forEach(c=>pts.push([c.lat,c.lng]));
  if(pts.length)lmap.fitBounds(pts,{padding:[40,40],maxZoom:16});else lmap.setView(c,12);
  setTimeout(()=>lmap.invalidateSize(),60);
- const thumbs=await Promise.all(db.coral.map(x=>thumbURL(x.id)));
+ const thumbs=await mediaURLs(db.coral.map(x=>x.thumbPath));
  obsCoralLayer.clearLayers();
  db.coral.forEach((x,i)=>L.marker([x.lat,x.lng],{icon:photoIcon(thumbs[i]),alt:'Coral photo'}).bindPopup(()=>coralPopup(x,thumbs[i]),{maxWidth:260}).addTo(obsCoralLayer));
 }
@@ -1179,7 +1268,7 @@ function renderHome(){
  const val=db.observations.filter(o=>o.status==='Validated');
  $('kTotal').textContent=db.observations.length;$('kValidated').textContent=val.length;$('kSites').textContent=db.sites.length;$('kHigh').textContent=val.filter(o=>sevFinal(o)==='High').length;
  $('coralCount0').textContent=db.coral.length;
- $('offlineCount').textContent=db.observations.filter(o=>o.sync==='queued').length;$('reviewCount').textContent=db.observations.filter(o=>['Pending','Needs Review'].includes(o.status)).length;
+ $('offlineCount').textContent=outboxCount;$('reviewCount').textContent=db.observations.filter(o=>['Pending','Needs Review'].includes(o.status)).length;
  $('repeatCount').textContent=Object.values(countBy(db.photos,p=>p.siteId)).filter(n=>n>=2).length;$('alertCount').textContent=getHotspots().length;
  $('statusBars').innerHTML=barRows(countBy(db.observations,o=>o.status));
  $('topConditions').innerHTML=barRows(countBy(val,o=>o.types));
@@ -1209,18 +1298,23 @@ function renderBrief(){
 }
 
 /* ======================= Settings, import / export ======================= */
-function saveSettings(){
+async function saveSettings(){
  if(!can('admin'))return;
- cfg={...cfg,name:$('cfgName').value.trim()||DEFAULT_CFG.name,barangay:$('cfgBarangay').value.trim(),municipality:$('cfgMunicipality').value.trim(),province:$('cfgProvince').value.trim(),context:$('cfgContext').value.trim(),hotspotDays:Math.max(7,Math.min(730,+$('cfgDays').value||90)),contacts:$('cfgContacts').value};
- saveCfg();refreshAll();toast('Settings saved.','ok');
+ const data={...cfg,name:$('cfgName').value.trim()||DEFAULT_CFG.name,barangay:$('cfgBarangay').value.trim(),municipality:$('cfgMunicipality').value.trim(),province:$('cfgProvince').value.trim(),context:$('cfgContext').value.trim(),hotspotDays:Math.max(7,Math.min(730,+$('cfgDays').value||90)),contacts:$('cfgContacts').value};
+ const {error}=await sb.from('settings').update({data,updated_at:new Date().toISOString()}).eq('id',1);
+ if(error){toast(error.message,'err');return}
+ toast('Settings saved for everyone.','ok');await reload();
 }
 function fillSettings(){$('cfgName').value=cfg.name;$('cfgBarangay').value=cfg.barangay;$('cfgMunicipality').value=cfg.municipality;$('cfgProvince').value=cfg.province;$('cfgContext').value=cfg.context||'';$('cfgDays').value=cfg.hotspotDays||90;$('cfgContacts').value=cfg.contacts||''}
-async function renderStorageInfo(){try{if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();$('storageInfo').textContent=`Storage used on this device: ${(e.usage/1048576).toFixed(1)} MB of about ${(e.quota/1048576).toFixed(0)} MB available.`}}catch{}}
+async function renderStorageInfo(){
+ const ob=await outboxGet();const failed=ob.filter(x=>x.error);
+ $('storageInfo').innerHTML=`${ob.length} item(s) waiting to upload from this phone.`+(failed.length?`<br><b>${failed.length} failed:</b> ${failed.map(x=>esc(x.table+': '+x.error)).join('; ')}`:'')+(ob.length?` <button class="btn secondary" style="padding:4px 8px" onclick="flushOutbox().then(renderStorageInfo)">Try uploading now</button>`:'');
+}
 function toCSV(rows){return '﻿'+rows.map(r=>r.map(v=>`"${String(v??'').replaceAll('"','""')}"`).join(',')).join('\r\n')}
 function exportCSV(){
  if(!can('export'))return;
  const rows=[['id','date_time','site_code','site_name','observer','created_by','categories','details','method','duration_min','depth','tide','water_temp_c','conditions','area','severity_reported','severity_validated','status','reviewed_by','reviewed_at','validator_note','quality','shared','latitude','longitude','gps_accuracy_m','notes','has_photo']];
- db.observations.forEach(o=>{const s=siteById(o.siteId);rows.push([o.id,o.dt,s.code,s.name,o.observer,o.createdBy,o.types.join('|'),Object.entries(o.details||{}).map(([k,v])=>k+'='+v).join('; '),o.method,o.duration,o.depth,o.tide,o.waterTemp,o.conditions,o.area,o.severity,o.severityValidated,o.status,o.reviewedBy,o.reviewedAt,o.validatorNote,o.quality,o.sync==='queued'?'no':'yes',o.lat,o.lng,o.gpsAccuracy,o.notes,o.photo?'yes':'no'])});
+ db.observations.forEach(o=>{const s=siteById(o.siteId);rows.push([o.id,o.dt,s.code,s.name,o.observer,o.createdBy,o.types.join('|'),Object.entries(o.details||{}).map(([k,v])=>k+'='+v).join('; '),o.method,o.duration,o.depth,o.tide,o.waterTemp,o.conditions,o.area,o.severity,o.severityValidated,o.status,o.reviewedBy,o.reviewedAt,o.validatorNote,o.quality,o.sync==='queued'?'no':'yes',o.lat,o.lng,o.gpsAccuracy,o.notes,o.photoPath?'yes':'no'])});
  download(`bantay_bahura_observations_${todayLocal()}.csv`,toCSV(rows),'text/csv');
 }
 function exportGeoJSON(){
@@ -1236,33 +1330,45 @@ async function importJSON(file){
  let data;try{data=JSON.parse(await file.text())}catch{toast('That file is not valid JSON.','err');return}
  if(!data||!Array.isArray(data.observations)||!Array.isArray(data.sites)){toast('This does not look like a Bantay Bahura backup.','err');return}
  normalizeDB(data);
- const before=JSON.stringify(db);const idMap={};let ns=0,no=0,np=0,nc=0,skipped=0;
- data.sites.forEach(s=>{const ex=db.sites.find(x=>String(x.code).toUpperCase()===String(s.code).toUpperCase());
-  if(ex){idMap[s.id]=ex.id;return}let id=s.id;while(db.sites.some(x=>x.id===id))id=Date.now()+Math.floor(Math.random()*1e6);
-  idMap[s.id]=id;db.sites.push({id,code:String(s.code||'').toUpperCase(),name:s.name||'',lat:numOrNull(s.lat),lng:numOrNull(s.lng),desc:s.desc||''});ns++});
- const obsIds=new Set(db.observations.map(o=>o.id));
- data.observations.forEach(o=>{if(obsIds.has(o.id)){skipped++;return}o.siteId=idMap[o.siteId]??o.siteId;db.observations.push(o);no++});
- const phIds=new Set(db.photos.map(p=>p.id));
- data.photos.forEach(p=>{if(phIds.has(p.id))return;p.siteId=idMap[p.siteId]??p.siteId;db.photos.push(p);np++});
- const cIds=new Set(db.coral.map(c=>c.id));
- data.coral.forEach(c=>{if(cIds.has(c.id)||!validLatLng(numOrNull(c.lat),numOrNull(c.lng)))return;c.siteId=idMap[c.siteId]??c.siteId;db.coral.push(c);nc++});
- if(!await saveDB()){db=JSON.parse(before);return}
- refreshAll();toast(`Imported ${no} observation(s), ${nc} coral photo entr${nc===1?'y':'ies'}, ${np} photo record(s), ${ns} new site(s). ${skipped} already present.`,'ok');
+ toast('Importing… please keep this page open.');
+ const dataUrlBlob=async u=>{try{return await (await fetch(u)).blob()}catch{return null}};
+ const idMap={};let ns=0,no=0,nf=0,nc=0,skipped=0;
+ for(const s of data.sites){
+  const ex=db.sites.find(x=>String(x.code).toUpperCase()===String(s.code).toUpperCase());
+  if(ex){idMap[s.id]=ex.id;continue}
+  const id=newId();const {error}=await sb.from('sites').insert({id,code:String(s.code||'').toUpperCase(),name:s.name||'',lat:numOrNull(s.lat),lng:numOrNull(s.lng),description:s.desc||''});
+  if(error){toast('Site '+s.code+': '+error.message,'err');return}idMap[s.id]=id;ns++;
+ }
+ const have=new Set(db.observations.map(o=>o.id));
+ for(const o of data.observations){
+  if(have.has(o.id)){skipped++;continue}
+  let photo_path=null;
+  if(typeof o.photo==='string'&&o.photo.startsWith('data:image')){const b=await dataUrlBlob(o.photo);if(b){photo_path=`obs/${o.id}.jpg`;try{await uploadBlob(photo_path,b)}catch{photo_path=null}}}
+  const sev=['Low','Moderate','High'].includes(o.severity)?o.severity:'Low';
+  const {error}=await sb.from('observations').insert({id:o.id,dt:o.dt,observer:o.observer,site_id:idMap[o.siteId]??o.siteId,conditions:o.conditions,method:o.method||null,duration:o.duration??null,depth_band:o.depth||null,tide:o.tide||null,water_temp:o.waterTemp??null,lat:o.lat??null,lng:o.lng??null,gps_accuracy:o.gpsAccuracy??null,types:o.types,details:o.details||{},area:o.area,severity:sev,notes:o.notes||'',quality:o.quality??null,sync:'synced',photo_path,created_by:currentUser.id,created_by_name:o.createdBy||'',created_role:o.createdRole||null});
+  if(error){console.warn(error);skipped++;continue}
+  if(o.status&&o.status!=='Pending'){
+   await sb.from('observations').update({status:o.status,validator_note:o.validatorNote||'',severity_validated:['Low','Moderate','High'].includes(o.severityValidated)?o.severityValidated:null,reviewed_by_name:o.reviewedBy||null,reviewed_at:o.reviewedAt||null,history:o.history||[]}).eq('id',o.id);
+  }
+  no++;
+ }
+ const haveF=new Set(db.photos.map(p=>p.id));
+ for(const p of data.photos){
+  if(haveF.has(p.id))continue;
+  let photo_path=null;
+  if(typeof p.photo==='string'&&p.photo.startsWith('data:image')){const b=await dataUrlBlob(p.photo);if(b){photo_path=`fixed/${p.id}.jpg`;try{await uploadBlob(photo_path,b)}catch{photo_path=null}}}
+  const {error}=await sb.from('fixed_photos').insert({id:p.id,site_id:idMap[p.siteId]??p.siteId,date:p.date,protocol:p.protocol,notes:p.notes||'',photo_path,created_by:currentUser.id,created_by_name:p.createdBy||''});
+  if(!error)nf++;
+ }
+ const haveC=new Set(db.coral.map(c=>c.id));
+ for(const c of data.coral){
+  if(haveC.has(c.id)||!validLatLng(numOrNull(c.lat),numOrNull(c.lng)))continue;
+  const {error}=await sb.from('coral_photos').insert({id:c.id,site_id:idMap[c.siteId]??c.siteId,date:c.date,time_taken:c.timeTaken||null,depth:c.depth??null,notes:c.notes||'',lat:+c.lat,lng:+c.lng,loc_source:c.locSource||null,gps_accuracy:c.gpsAccuracy??null,file_name:c.fileName||null,width:c.width||null,height:c.height||null,bytes:c.bytes||null,full_path:null,thumb_path:null,uploaded_by:currentUser.id,uploaded_by_name:c.uploadedBy||''});
+  if(!error)nc++;
+ }
+ await reload();
+ toast(`Imported ${no} observation(s), ${nc} coral photo entr${nc===1?'y':'ies'} (without images), ${nf} fixed-point record(s), ${ns} new site(s). ${skipped} skipped.`,'ok');
 }
-async function wipeCoralImages(){for(const c of db.coral){await Store.del('img:'+c.id).catch(()=>{});await Store.del('th:'+c.id).catch(()=>{});dropThumb(c.id)}}
-async function loadDemo(){
- if(!can('admin'))return;
- if(!confirm('Replace ALL sites, observations, photos and coral photos on this device with demo data? User accounts are kept.\n\nThis cannot be undone. Export a JSON backup first if you need the current data.'))return;
- await wipeCoralImages();const users=db.users;db=normalizeDB(demoDB());db.users=users;await seedDemoCoral();
- if(await saveDB()){refreshAll();toast('Demo data loaded.','ok')}
-}
-async function clearData(){
- if(!can('admin'))return;
- if(!confirm('Delete all observations, fixed-point photos and coral photos on this device? Sites and users are kept.\n\nThis cannot be undone.'))return;
- await wipeCoralImages();db.observations=[];db.photos=[];db.coral=[];
- if(await saveDB()){refreshAll();toast('Records cleared.','ok')}
-}
-
 /* ======================= Refresh & init ======================= */
 function refreshAll(){
  if(!currentUser)return;
@@ -1278,27 +1384,32 @@ function setupStatic(){
  $('obsForm').addEventListener('submit',submitObservation);
  $('siteForm').addEventListener('submit',submitSite);
  $('photoForm').addEventListener('submit',addPhoto);
- $('userForm').addEventListener('submit',addUser);
+ $('signInForm').addEventListener('submit',signIn);
+ $('signUpForm').addEventListener('submit',signUp);
  ['obsSite','obsNotes','obsPhoto','duration'].forEach(id=>$(id).addEventListener('input',updateQuality));
  $('obsPhoto').addEventListener('change',updateQuality);
  $('obsSite').addEventListener('change',()=>{if($('obsLat').value&&$('obsLng').value)$('gpsMeta').textContent=(gpsAccuracy?'GPS accuracy ±'+gpsAccuracy+' m':'Manual coordinates')+checkCoordDistance()});
  ['obsLat','obsLng'].forEach(id=>$(id).addEventListener('input',onManualCoords));
  $('severity').addEventListener('change',updateEscalation);
 }
+/* Wrap list renderers so stored photos load once the list is drawn. */
+const _renderObservations=renderObservations;renderObservations=function(){_renderObservations();hydrateMedia($('obsList'))};
+const _renderPhotos=renderPhotos;renderPhotos=function(){_renderPhotos();hydrateMedia($('photoHistory'))};
 (async function init(){
- cfg={...DEFAULT_CFG,...(safeJSON(localStorage.getItem(CFGKEY))||safeJSON(localStorage.getItem(LEGACY_CFG))||{})};
- try{await Store.open()}catch(e){console.warn('IndexedDB unavailable, using localStorage',e)}
- try{db=await Store.get(STORE_KEY)}catch{db=null}
- let migrated=false,fresh=false;
- if(!db){const legacy=safeJSON(localStorage.getItem(LEGACY_DB));fresh=!legacy;db=legacy||demoDB();migrated=!!legacy}
- const needCoralSeed=fresh||!Array.isArray(db.coral);
- normalizeDB(db);
- if(needCoralSeed)await seedDemoCoral();
- await saveDB();
+ cfg={...DEFAULT_CFG};db={sites:[],observations:[],photos:[],coral:[],users:[]};
  setupStatic();
- const sess=safeJSON(sessionStorage.getItem(USERKEY));const u=sess&&db.users.find(x=>x.id===sess.id&&x.active);
- if(u){currentUser={id:u.id,name:u.name,role:u.role};showApp()}else showLogin();
- if(migrated)toast('Your data from the previous version was carried over.','ok');
+ try{await Local.open()}catch(e){console.warn('IndexedDB unavailable',e)}
+ outboxCount=(await outboxGet()).length;
+ if(!window.supabase){showLogin('The app could not load its server library. Check your internet connection and reload the page.');return}
+ sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ sb.auth.onAuthStateChange((event,session)=>{
+  if(event==='PASSWORD_RECOVERY'){setTimeout(showPasswordReset,0);return}
+  if((event==='SIGNED_IN'||event==='INITIAL_SESSION')&&session){if(!currentUser||currentUser.id!==session.user.id)setTimeout(()=>afterSignIn(session),0);return}
+  if(event==='INITIAL_SESSION'&&!session){showLogin();return}
+  if(event==='SIGNED_OUT'&&currentUser){currentUser=null;showLogin()}
+ });
+ window.addEventListener('online',()=>flushOutbox());
+ setInterval(()=>flushOutbox(),60000);
  if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 </script>

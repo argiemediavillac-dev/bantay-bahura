@@ -2,46 +2,51 @@
 
 **Citizen-science reef observation and coral photo mapping for Barangay Kamanga, Maasim, Sarangani, Philippines.**
 
-Bantay Bahura ("reef guardian") lets community members, students and a research team record reef conditions and map geotagged coral photos after the 8 June 2026 Mw 7.8 offshore Sarangani earthquake. It is an installable Progressive Web App (PWA) that works offline.
+Bantay Bahura ("reef guardian") lets community members, students and a research team record reef conditions and map geotagged coral photos after the 8 June 2026 Mw 7.8 offshore Sarangani earthquake. It is an installable Progressive Web App (PWA) backed by Supabase, so every user shares the same live data.
 
-**Live app:** https://argiemediavillac-dev.github.io/bantay-bahura/
+**Live app (Vercel):** https://bantay-bahura.vercel.app/
+**Mirror (GitHub Pages):** https://argiemediavillac-dev.github.io/bantay-bahura/
 
-> Prototype. All data are stored only in the browser of the device you use. Demo accounts have no passwords. Do not enter sensitive personal data.
+## Accounts and roles
+
+1. Open the app and choose **Create an account** (name, email, password). Confirm the email link.
+2. The **first account becomes the project admin**. Everyone after that starts as **Pending approval** (view only).
+3. The admin assigns a role under **Settings & Users**:
+
+| Role | Can do |
+| --- | --- |
+| Community Reporter | Submit reef observations and fixed-point photos |
+| Student Validator | Report, validate others' reports, add sites, export |
+| Uploader (Research Team) | Report, upload and map coral photos, export |
+| Faculty / Project Admin | Everything, including users, settings and import |
+| LGU / MPA Contact, Pending approval | View only |
+
+Permissions are enforced on the server with Postgres row level security, not only in the app.
 
 ## Features
 
-- **Accounts and roles:** Community Reporter, Student Validator, Uploader (Research Team), Faculty/Project Admin and LGU/MPA Contact (view only)
-- **Coral photo map:** upload one or many photos and place each one using
-  - GPS saved in the photo (read from EXIF),
-  - a pin dropped on the map, or
-  - the dive site's surface or boat GPS point (GPS does not work underwater)
-- Photos are compressed on the phone and shown as pins on a satellite map of Maasim, with an **Open in Google Maps** button
-- Gallery with filters by site, date range and depth
-- **Reef observation reports** with a severity rubric, CoralWatch bleaching score and post-earthquake categories
-- **Validation workflow** with notes, adjusted severity and review history; validators cannot review their own reports
-- Site registry, fixed-point photo records, attention-site detection and a printable community brief
-- Exports: CSV, GeoJSON, KML (Google Earth) and JSON backup, plus JSON import to merge data from several phones
+- **Coral photo map:** upload one or many photos; place each by the GPS saved in the photo, a pin dropped on the map, or the dive boat's surface GPS point (GPS does not work underwater). Pins open the photo, coordinates, date, depth and notes, with an **Open in Google Maps** button
+- Gallery with filters by site, date and depth; CSV and KML (Google Earth) export
+- Reef observation reports with a severity rubric, CoralWatch bleaching score and post-earthquake categories
+- Validation through a server function: no self-review, a reason is required to reject, and every review is kept in the report's history
+- Site registry, fixed-point photos, attention sites and a printable community brief
+- **Live sync:** changes by any user appear for everyone
+- **Weak signal:** reports and photos saved without a connection stay on the phone and upload automatically when signal returns
+
+## Architecture
+
+| Part | Technology |
+| --- | --- |
+| App | Single-page PWA (`index.html`), Leaflet maps, service worker (`sw.js`) |
+| Database and sign-in | Supabase (Postgres with row level security, Supabase Auth) |
+| Photos | Private Supabase Storage bucket `media`, shown through short-lived signed links |
+| Hosting | Vercel (static), GitHub Pages mirror |
+
+The Supabase key in `index.html` is the publishable key, which is designed to be public; row level security decides what each signed-in user can read or change.
 
 ## Install on a phone
 
-1. Open the live app link in Chrome (Android) or Safari (iPhone).
-2. Choose **Add to Home screen** (Chrome may offer **Install app**).
-3. Open it once while online so the app, map library and map tiles you viewed are saved for offline use.
-
-GPS and camera access need the HTTPS link above; they do not work when the file is opened directly from a phone's storage.
-
-## Files
-
-| File | Purpose |
-| --- | --- |
-| `index.html` | The whole app (HTML, CSS and JavaScript) |
-| `manifest.webmanifest` | App name, colours and icons for installation |
-| `sw.js` | Service worker: offline app shell, map libraries and recent map tiles |
-| `icons/` | App icons |
-
-## Roadmap
-
-The next version moves data to a shared PHP + MySQL server with real sign-in, cloud photo storage, background sync and SMS alerts, so the whole research team sees each other's records.
+Open the live app in Chrome (Android) or Safari (iPhone) and choose **Add to Home screen** / **Install app**.
 
 ## Research context
 
