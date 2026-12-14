@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <meta name="theme-color" content="#0b6e75"/>
 <title>Bantay Bahura</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap"/>
 <link rel="manifest" href="manifest.webmanifest"/>
 <link rel="icon" type="image/png" href="icons/icon-192.png"/>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png"/>
@@ -115,8 +118,123 @@ details summary{cursor:pointer;font-size:12px;color:var(--brand);font-weight:700
 @media(max-width:560px){.four,.three,.two,.row,.row3,.checkgrid,.seg{grid-template-columns:1fr}.hero h2{font-size:26px}.container{padding:14px 10px 78px}.topbar{padding:9px 10px}.userchip span{display:none}.barrow{grid-template-columns:110px 1fr 30px}.uprow{grid-template-columns:56px 1fr 76px 34px}.uprow img{width:56px;height:56px}}
 @media print{header,.sidebar,.mobile-nav,.no-print,.toast-wrap{display:none!important}.container{max-width:none;padding:0}.layout{display:block}.view{display:none!important}#brief.view{display:block!important}.card{box-shadow:none;border:0}}
 </style>
+<style id="theme-reef">
+:root{--bg:#F2F8F7;--card:#fff;--ink:#0A3D4A;--muted:#52707A;--brand:#0E7C7B;--brand2:#1BA7A6;--deep:#0A3D4A;--coral:#FF6F61;--accent:#F4C95D;--danger:#D2453B;--ok:#2E8B6E;--border:#D5E7E5;
+ --shadow:0 1px 2px rgba(10,61,74,.06),0 10px 28px rgba(10,61,74,.07);--ease:cubic-bezier(.22,.9,.24,1);--head:'Bricolage Grotesque',system-ui,sans-serif}
+body{font-family:'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:15px;line-height:1.5;background:var(--bg);color:var(--ink);transition:background .4s}
+h1,h2,h3,.brand h1,.kpi .n,.score{font-family:var(--head);letter-spacing:-.01em}
+h2{font-weight:800;font-size:24px}h3{font-weight:600}
+.small{font-size:13px}.tiny{font-size:12px}
+header{background:rgba(242,248,247,.82);backdrop-filter:blur(14px) saturate(150%);-webkit-backdrop-filter:blur(14px) saturate(150%);border-bottom:1px solid var(--border);transition:background .4s}
+.logo{background:var(--deep);border-radius:14px;box-shadow:0 6px 16px rgba(10,61,74,.25)}
+.brand h1{font-size:20px;font-weight:800}
+.userchip{background:#fff;border:1px solid var(--border)}
+.card{border-radius:18px;border-color:var(--border);box-shadow:var(--shadow)}
+.sidebar{border-radius:18px;padding:8px}
+.navbtn{font-weight:700;color:var(--muted);border-radius:12px;transition:background .2s,color .2s}
+.navbtn:hover{background:#E4F1F0;color:var(--ink)}
+.navbtn.active,.navbtn.active:hover{background:var(--deep);color:#fff}
+.btn{border-radius:12px;font-weight:700;background:var(--brand);transition:transform .15s var(--ease),box-shadow .2s,background-color .2s}
+.btn:hover{box-shadow:0 6px 16px rgba(10,61,74,.2)}
+.btn:active{transform:scale(.97)}
+.btn.secondary{background:#E4F1F0;color:var(--deep)}
+.btn.secondary:hover{background:#D6EBE9}
+.btn.coral{background:var(--coral);color:#fff}
+.btn.warn{background:var(--accent);color:#3B2C00}
+.btn.danger{background:var(--danger)}
+input,select,textarea{border-radius:12px;border-color:var(--border);transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand2);box-shadow:0 0 0 4px rgba(27,167,166,.18)}
+.grouphead{text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink)}
+.check{border-radius:12px;transition:border-color .2s,background .2s}
+.check:has(input:checked){border-color:var(--brand2);background:#EAF6F5}
+.item{border-radius:14px;border-color:var(--border)}
+.badge{border-radius:999px}
+.b-cat{background:#E4F1F0;color:var(--deep)}
+.view.active{animation:viewIn .38s var(--ease) both}
+@keyframes viewIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* Hero: a living cross-section of the reef */
+.hero{position:relative;overflow:hidden;isolation:isolate;min-height:360px;padding:40px;border-radius:26px;background:var(--deep);grid-template-columns:1.3fr .8fr;align-items:end;box-shadow:0 20px 50px rgba(10,61,74,.25)}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(8,46,56,.94) 0%,rgba(8,46,56,.72) 40%,rgba(8,46,56,.05) 75%)}
+.scene{position:absolute;inset:0;z-index:-2}
+.scene svg,.login-scene svg{width:100%;height:100%;display:block}
+.hero-copy{max-width:600px}
+#heroGreet{font-size:16px;color:#BFE9E4;margin-bottom:12px;min-height:1.4em}
+.hero .badge{background:rgba(255,255,255,.14)!important;font-size:12px;padding:6px 10px}
+.hero h2{font-size:clamp(34px,5vw,58px);line-height:.98;font-weight:800;margin:14px 0 14px;max-width:11ch;letter-spacing:-.02em}
+.hero p{max-width:46ch;font-size:16px;color:#DCEFEC}
+.hero-card{background:rgba(6,40,49,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:18px 20px}
+.hero-card h3{font-size:16px;margin-bottom:6px;display:flex;align-items:center}
+.stat-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.12);font-size:14px;color:#DCEFEC}
+.stat-row:last-child{border-bottom:0}
+.stat-row b{font-family:var(--head);font-size:22px;color:#fff;font-variant-numeric:tabular-nums}
+.live{width:9px;height:9px;border-radius:50%;background:#7CF2C9;display:inline-block;margin-right:8px;box-shadow:0 0 0 0 rgba(124,242,201,.6);animation:pulse 2.4s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(124,242,201,0)}100%{box-shadow:0 0 0 0 rgba(124,242,201,0)}}
+.ray{transform-box:view-box;transform-origin:50% 0;animation:sway 11s ease-in-out infinite alternate}
+.ray:nth-child(2n){animation-duration:14s;animation-delay:-4s}
+@keyframes sway{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
+.caustic{animation:shimmer 7s ease-in-out infinite alternate}
+.caustic:nth-child(2n){animation-duration:9s;animation-delay:-3s}
+@keyframes shimmer{from{opacity:.25;transform:translateX(-12px)}to{opacity:.8;transform:translateX(12px)}}
+.blade{transform-box:fill-box;transform-origin:50% 100%;animation:bend 5s ease-in-out infinite alternate}
+.blade:nth-child(2n){animation-duration:6.5s;animation-delay:-2s}
+@keyframes bend{from{transform:rotate(-6deg)}to{transform:rotate(7deg)}}
+.fish{animation:swim var(--d,42s) linear infinite;animation-delay:var(--dl,0s)}
+.fish.left{animation-name:swimL}
+@keyframes swim{from{transform:translateX(-160px)}to{transform:translateX(1360px)}}
+@keyframes swimL{from{transform:translateX(1360px)}to{transform:translateX(-160px)}}
+.fish .body{animation:bob 3s ease-in-out infinite alternate}
+@keyframes bob{from{transform:translateY(-4px)}to{transform:translateY(4px)}}
+.bub{animation:rise var(--d,10s) linear infinite;animation-delay:var(--dl,0s)}
+@keyframes rise{0%{transform:translateY(0);opacity:0}10%{opacity:.7}100%{transform:translateY(-360px);opacity:0}}
+
+/* Numbers and bars */
+.kpi{position:relative;overflow:hidden}
+.kpi .n{font-size:42px;font-weight:800;color:var(--deep);line-height:1;font-variant-numeric:tabular-nums}
+.kpi .label{font-size:13px;margin-top:6px}
+.kpi::after{content:"";position:absolute;right:-22px;top:-22px;width:78px;height:78px;border-radius:50%;background:var(--k,#E4F1F0)}
+.grid.four .kpi:nth-child(1){--k:#D3EEEB}.grid.four .kpi:nth-child(2){--k:#D8F0E3}.grid.four .kpi:nth-child(3){--k:#FCEFC8}.grid.four .kpi:nth-child(4){--k:#FFE1DD}
+.bar{height:12px;background:#E4F1F0}
+.bar span{background:linear-gradient(90deg,var(--brand),var(--brand2));border-radius:999px;transition:width .9s var(--ease)}
+.timeline{border-left-color:#D5E7E5}.event:before{background:var(--coral);box-shadow:0 0 0 4px #FFE1DD}
+
+/* Responses to actions */
+.btn,.navbtn,.gcard,.role{position:relative;overflow:hidden}
+.ripple{position:absolute;border-radius:50%;background:currentColor;opacity:.22;transform:scale(0);animation:ripple .55s ease-out forwards;pointer-events:none}
+@keyframes ripple{to{transform:scale(2.6);opacity:0}}
+.modal{animation:fade .2s ease both}.modal-box{animation:pop .3s var(--ease) both;border-radius:22px}
+@keyframes fade{from{opacity:0}}@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.97)}}
+.toast{animation:toastIn .35s var(--ease) both;border-radius:14px}
+@keyframes toastIn{from{opacity:0;transform:translateY(14px) scale(.98)}}
+.gcard{border-radius:16px;transition:box-shadow .25s}
+.gcard img{transition:transform .5s var(--ease)}
+.gcard:hover img{transform:scale(1.06)}
+.gcard:hover{box-shadow:0 10px 24px rgba(10,61,74,.14)}
+.photo-pin img{animation:pinDrop .5s var(--ease) both}
+@keyframes pinDrop{from{opacity:0;transform:translateY(-18px) scale(.7)}}
+.uprow{transition:border-color .2s,box-shadow .2s}
+.seg button{transition:border-color .2s,background .2s}
+#topLoader{position:fixed;top:0;left:0;right:0;height:3px;z-index:3000;pointer-events:none;background:linear-gradient(90deg,var(--coral),var(--accent),var(--brand2));transform-origin:0 50%;opacity:0;transition:opacity .3s}
+#topLoader.on{opacity:1;animation:load 1.1s ease-in-out infinite}
+@keyframes load{0%{transform:scaleX(0) translateX(0)}50%{transform:scaleX(.6) translateX(30%)}100%{transform:scaleX(0) translateX(160%)}}
+
+/* Sign-in over the reef */
+.login-scene{position:fixed;inset:0;z-index:-1}
+.login-scene::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 60% at 50% 40%,rgba(8,46,56,.15),rgba(8,46,56,.55))}
+body.on-login{background:var(--deep)}
+body.on-login header{background:rgba(8,46,56,.35);border-bottom-color:transparent}
+body.on-login .brand h1{color:#fff}body.on-login .brand p{color:#BFE9E4}
+.login{background:rgba(255,255,255,.95);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:24px;box-shadow:0 30px 70px rgba(4,30,37,.45);animation:pop .5s var(--ease) both}
+.login h2{font-size:30px}
+.linkbtn{color:var(--brand)}
+
+@media(max-width:900px){.hero{grid-template-columns:1fr;padding:28px;min-height:auto}.hero::before{background:linear-gradient(180deg,rgba(8,46,56,.85),rgba(8,46,56,.55))}.mobile-nav{background:rgba(255,255,255,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:18px}}
+@media(max-width:560px){.hero{padding:22px}.kpi .n{font-size:34px}.brand p{display:none}.brand h1{font-size:18px}.userchip{padding:4px;gap:4px}.userchip .btn{padding:6px 9px!important;font-size:12px;white-space:nowrap}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
+<div id="topLoader" aria-hidden="true"></div>
 <header>
  <div class="topbar">
    <div class="logo" aria-hidden="true">🐠</div>
@@ -127,6 +245,7 @@ details summary{cursor:pointer;font-size:12px;color:var(--brand);font-weight:700
 
 <div class="container">
 <div id="loginView" class="login-wrap" hidden>
+ <div class="login-scene" id="loginScene" aria-hidden="true"></div>
  <div class="card login">
    <h2>Bantay Bahura</h2>
    <p class="muted small">Citizen-science reef observation and coral photo map for Barangay Kamanga, Maasim, Sarangani.</p>
@@ -169,19 +288,21 @@ details summary{cursor:pointer;font-size:12px;color:var(--brand);font-weight:700
   <!-- DASHBOARD -->
   <section id="home" class="view active">
    <div class="hero">
-    <div>
+    <div class="scene" id="heroScene" aria-hidden="true"></div>
+    <div class="hero-copy">
+      <div id="heroGreet"></div>
       <div class="badge" id="heroBadge" style="background:rgba(255,255,255,.16);color:white;border:1px solid rgba(255,255,255,.22)">Pilot</div>
       <h2>Observe. Validate. Learn. Protect.</h2>
       <p id="heroText">A student-led citizen-science system for documenting reef conditions.</p>
       <div class="actions" style="margin-top:16px"><button class="btn warn" data-perm="report" onclick="go('report')">Start Field Report</button><button class="btn coral" data-perm="upload" onclick="go('coral')">Upload Coral Photo</button><button class="btn secondary" onclick="go('training')">Open Field Guide</button></div>
     </div>
     <div class="hero-card">
-      <h3>Field status</h3>
-      <div class="small">Coral photos mapped: <b id="coralCount0">0</b></div>
-      <div class="small">Reports needing review: <b id="reviewCount">0</b></div>
-      <div class="small">Waiting to upload (this phone): <b id="offlineCount">0</b></div>
-      <div class="small">Sites with repeat photos: <b id="repeatCount">0</b></div>
-      <div class="small">Validated attention sites: <b id="alertCount">0</b></div>
+      <h3><span class="live" aria-hidden="true"></span>Field status</h3>
+      <div class="stat-row"><span>Coral photos mapped</span><b id="coralCount0">0</b></div>
+      <div class="stat-row"><span>Reports needing review</span><b id="reviewCount">0</b></div>
+      <div class="stat-row"><span>Waiting to upload (this phone)</span><b id="offlineCount">0</b></div>
+      <div class="stat-row"><span>Sites with repeat photos</span><b id="repeatCount">0</b></div>
+      <div class="stat-row"><span>Validated attention sites</span><b id="alertCount">0</b></div>
     </div>
    </div>
    <div class="grid four" style="margin-top:16px">
@@ -505,7 +626,7 @@ const PERMS={
  'LGU / MPA Contact':{}
 };
 const DEFAULT_CFG={name:'Bantay Bahura',barangay:'Kamanga',municipality:'Maasim',province:'Sarangani',
- context:'after the 8 June 2026 Mw 7.8 offshore Sarangani earthquake',hotspotDays:90,
+ context:'',hotspotDays:90,
  contacts:'Barangay hall – add number\nMENRO / Municipal Environment Office – add number\nBFAR Region XII – add number\nBantay Dagat – add number'};
 const LOC_LABEL={photo:'GPS saved in photo',phone:'Phone GPS',pin:'Map pin',boat:'Dive site surface / boat point'};
 const PLACEHOLDER='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" fill="#dbe9ec"/><text x="60" y="58" font-family="sans-serif" font-size="11" text-anchor="middle" fill="#5d7a81">Image not on</text><text x="60" y="73" font-family="sans-serif" font-size="11" text-anchor="middle" fill="#5d7a81">this device</text></svg>');
@@ -1326,7 +1447,7 @@ async function renderMap(){
  db.coral.forEach((x,i)=>L.marker([x.lat,x.lng],{icon:photoIcon(thumbs[i]),alt:'Coral photo'}).bindPopup(()=>coralPopup(x,thumbs[i]),{maxWidth:260}).addTo(obsCoralLayer));
 }
 function renderHome(){
- $('heroBadge').textContent=`Pilot • Barangay ${cfg.barangay}, ${cfg.municipality}, ${cfg.province}`;
+ $('heroBadge').textContent=`Pilot site: Barangay ${cfg.barangay}, ${cfg.municipality}, ${cfg.province}`;
  $('heroText').textContent=`A student-led citizen-science system for documenting reef conditions, coral photos, repeat observations and community concerns${cfg.context?' '+cfg.context:''}.`;
  const val=db.observations.filter(o=>o.status==='Validated');
  $('kTotal').textContent=db.observations.length;$('kValidated').textContent=val.length;$('kSites').textContent=db.sites.length;$('kHigh').textContent=val.filter(o=>sevFinal(o)==='High').length;
@@ -1456,6 +1577,56 @@ function setupStatic(){
  ['obsLat','obsLng'].forEach(id=>$(id).addEventListener('input',onManualCoords));
  $('severity').addEventListener('change',updateEscalation);
 }
+
+/* ======================= Look and feel ======================= */
+const REDUCE=matchMedia('(prefers-reduced-motion: reduce)');
+function reefScene(id){
+ const rays=[90,260,430,600,770,940].map((x,i)=>`<polygon class="ray" points="${x},0 ${x+70},0 ${x+210},420 ${x+90},420" fill="#fff" opacity="${i%2?.05:.08}"/>`).join('');
+ const caus=[[200,60,90],[470,95,120],[760,50,100],[1010,110,140],[1130,40,80]].map(([x,y,r])=>`<ellipse class="caustic" cx="${x}" cy="${y}" rx="${r}" ry="${r/3}" fill="url(#${id}c)"/>`).join('');
+ const fish=(y,s,d,dl,col,left)=>`<g class="fish${left?' left':''}" style="--d:${d}s;--dl:${dl}s"><g transform="translate(0 ${y}) scale(${left?-s:s} ${s})"><g class="body"><path d="M0 0 q20 -13 40 0 q-20 13 -40 0z" fill="${col}"/><path d="M0 0 l-13 -9 v18z" fill="${col}"/><circle cx="31" cy="-2" r="2" fill="#0A3D4A"/></g></g></g>`;
+ const school=fish(150,.9,46,-8,'#F4C95D')+fish(170,.7,46,-9.5,'#F4C95D')+fish(140,.6,46,-11,'#FFD98A')+fish(235,1.1,60,-30,'#FF8F82',true)+fish(255,.8,60,-32,'#FF8F82',true)+fish(95,.55,38,-20,'#BFE9E4');
+ const bubbles=[[930,360,4,9,-1],[944,340,3,11,-5],[1050,350,5,12,-3],[640,365,3,10,-7],[655,350,4,13,-2],[1120,355,3,9,-6]].map(([x,y,r,d,dl])=>`<circle class="bub" cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#DFF7F4" stroke-width="1.5" style="--d:${d}s;--dl:${dl}s"/>`).join('');
+ const blades=[600,614,628,642,690,704,1150,1164].map((x,i)=>`<path class="blade" d="M${x} 372 q${i%2?-9:9} -42 ${i%2?3:-3} -${70+((i*13)%30)}" stroke="#3FA57F" stroke-width="5" stroke-linecap="round" fill="none"/>`).join('');
+ return `<svg viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice" focusable="false"><defs><linearGradient id="${id}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2AB9B3"/><stop offset=".4" stop-color="#0E7C7B"/><stop offset="1" stop-color="#083541"/></linearGradient><radialGradient id="${id}c"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+ <rect width="1200" height="420" fill="url(#${id}w)"/><g>${rays}</g><g>${caus}</g>${school}${bubbles}
+ <path d="M0 372 C160 350 270 384 410 366 C570 346 700 382 860 362 C1000 346 1100 372 1200 358 V420 H0Z" fill="#06303A"/>
+ <g>${blades}</g>
+ <g transform="translate(760 0)"><rect x="-4" y="330" width="8" height="34" rx="3" fill="#E9887C"/><ellipse cx="0" cy="330" rx="52" ry="9" fill="#FF9F92"/><ellipse cx="0" cy="326" rx="44" ry="6" fill="#FFB7AD"/></g>
+ <g stroke="#FF6F61" stroke-width="7" stroke-linecap="round" fill="none"><path d="M890 366 V308 M890 338 L864 306 L858 284 M890 326 L918 294 L930 272 M890 308 L896 278 M864 306 L846 296 M918 294 L940 300"/></g>
+ <g stroke="#F4C95D" stroke-width="2.4" stroke-linecap="round" fill="none" opacity=".95"><path d="M1040 362 L1000 300 M1040 362 L1016 286 M1040 362 L1036 280 M1040 362 L1058 282 M1040 362 L1080 292 M1040 362 L1098 312 M1004 306 Q1050 262 1094 312 M1012 290 Q1046 272 1078 292"/></g>
+ <ellipse cx="975" cy="362" rx="30" ry="15" fill="#E7A93F"/><path d="M952 360 q8 -8 16 0 q8 -8 16 0 q8 -8 16 0" stroke="#C98722" stroke-width="2" fill="none"/>
+ <g fill="#FF6F61" opacity=".85"><circle cx="1160" cy="352" r="9"/><circle cx="1176" cy="344" r="6"/><circle cx="1144" cy="346" r="5"/></g>
+ </svg>`;
+}
+function animateNumber(el){
+ const to=parseInt(el.textContent,10);if(isNaN(to))return;
+ const from=el.dataset.v!==undefined?+el.dataset.v:0;el.dataset.v=to;
+ if(from===to||REDUCE.matches){el.textContent=to;return}
+ const t0=performance.now(),d=Math.min(900,350+Math.abs(to-from)*40);
+ const step=t=>{const k=Math.min(1,(t-t0)/d),e=1-Math.pow(1-k,3);el.textContent=Math.round(from+(to-from)*e);if(k<1)requestAnimationFrame(step)};
+ el.textContent=from;requestAnimationFrame(step);
+}
+function growBars(root){
+ root.querySelectorAll('.bar span').forEach(sp=>{const w=sp.style.width;if(sp.dataset.w===w)return;sp.dataset.w=w;sp.style.width='0';requestAnimationFrame(()=>requestAnimationFrame(()=>{sp.style.width=w}))});
+}
+function greeting(){const h=new Date().getHours();return h<12?'Good morning':h<18?'Good afternoon':'Good evening'}
+const _renderHome=renderHome;renderHome=function(){
+ _renderHome();
+ if(currentUser)$('heroGreet').textContent=`${greeting()}, ${String(currentUser.name||'').split(' ')[0]}.`;
+ ['kTotal','kValidated','kSites','kHigh','coralCount0','reviewCount','offlineCount','repeatCount','alertCount'].forEach(id=>animateNumber($(id)));
+ growBars($('statusBars'));growBars($('topConditions'));
+};
+const _showLogin=showLogin;showLogin=function(msg){document.body.classList.add('on-login');_showLogin(msg)};
+const _showApp=showApp;showApp=function(){document.body.classList.remove('on-login');_showApp()};
+const _reload=reload;reload=async function(){$('topLoader').classList.add('on');try{await _reload()}finally{$('topLoader').classList.remove('on')}};
+document.addEventListener('pointerdown',e=>{
+ const b=e.target.closest('.btn,.navbtn,.gcard,.mobile-nav button');if(!b||REDUCE.matches||b.disabled)return;
+ const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height),sp=document.createElement('span');
+ sp.className='ripple';sp.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;
+ b.appendChild(sp);setTimeout(()=>sp.remove(),600);
+});
+$('heroScene').innerHTML=reefScene('hs');$('loginScene').innerHTML=reefScene('ls');
+
 /* Wrap list renderers so stored photos load once the list is drawn. */
 const _renderObservations=renderObservations;renderObservations=function(){_renderObservations();hydrateMedia($('obsList'))};
 const _renderPhotos=renderPhotos;renderPhotos=function(){_renderPhotos();hydrateMedia($('photoHistory'))};
